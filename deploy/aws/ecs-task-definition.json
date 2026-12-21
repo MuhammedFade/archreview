@@ -1,0 +1,44 @@
+{
+  "family": "archreview-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/archreview-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/archreview-ecs-task",
+  "runtimePlatform": { "operatingSystemFamily": "LINUX", "cpuArchitecture": "X86_64" },
+  "containerDefinitions": [
+    {
+      "name": "archreview-api",
+      "image": "REPLACED_BY_THE_DEPLOY_WORKFLOW",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "prod" },
+        { "name": "ALLOWED_ORIGINS", "value": "https://archreview.vercel.app" },
+        { "name": "DATABASE_URL", "value": "jdbc:postgresql://archreview.cluster-xxxx.us-east-1.rds.amazonaws.com:5432/archreview?sslmode=require" },
+        { "name": "DATABASE_USER", "value": "archreview" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_PASSWORD", "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:archreview/db-password" },
+        { "name": "JWT_SECRET", "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:archreview/jwt-secret" }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP || exit 1"],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/archreview-api",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "api",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

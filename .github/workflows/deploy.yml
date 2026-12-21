@@ -1,0 +1,93 @@
+# Manual deployment. Runs only when started from the Actions tab, and only after the
+# secrets and variables below are set up. See docs/DEPLOYMENT.md.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy the API
+        type: choice
+        options: [aws-ecs, azure-container-apps]
+        default: aws-ecs
+      deploy_frontend:
+        description: Also deploy the frontend to Vercel
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # for AWS and Azure OpenID Connect sign-in, no long-lived cloud keys
+
+jobs:
+  api-aws:
+    if: inputs.target == 'aws-ecs'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the API image to ECR
+        id: build
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}"
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+      - id: taskdef
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: deploy/aws/ecs-task-definition.json
+          container-name: archreview-api
+          image: ${{ steps.build.outputs.image }}
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.taskdef.outputs.task-definition }}
+          service: ${{ vars.ECS_SERVICE }}
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  api-azure:
+    if: inputs.target == 'azure-container-apps'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build in Azure Container Registry and roll out a new revision
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/archreview-api:${{ github.sha }}"
+          az acr build --registry "${{ vars.ACR_NAME }}" --image "archreview-api:${{ github.sha }}" backend
+          az containerapp update --name "${{ vars.CONTAINER_APP_NAME }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --image "$IMAGE"
+
+  frontend-vercel:
+    needs: [api-aws, api-azure]
+    # Run after whichever API job ran; skipped jobs don't block.
+    if: always() && inputs.deploy_frontend && !contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global vercel@latest
+      - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

@@ -1,0 +1,23 @@
+-- A starter review template. Admins can edit, reweight, add or retire items in the app.
+insert into checklist_item (code, category, question, guidance, weight, critical, sort_order) values
+('SEC-01', 'SECURITY', 'Has the vendor provided a current independent security attestation (for example SOC 2 Type II or ISO 27001)?', 'Check the report date and scope. A report older than 12 months, or one that excludes the product being bought, is a gap.', 4, false, 10),
+('SEC-02', 'SECURITY', 'Are known vulnerabilities patched within a published, reasonable timeframe?', 'Ask for the vulnerability management policy and recent penetration test summary.', 3, false, 20),
+('SEC-03', 'SECURITY', 'Is there a documented incident response process with a customer notification commitment?', 'Look for a notification window in the contract or security addendum.', 3, false, 30),
+('AUTH-01', 'AUTHENTICATION', 'Does the system support single sign-on through the company identity provider (SAML or OIDC)?', 'Local accounts only is a gap unless the system has no human users.', 5, true, 40),
+('AUTH-02', 'AUTHENTICATION', 'Is multi-factor authentication enforced for all administrative access?', null, 5, true, 50),
+('AUTH-03', 'AUTHENTICATION', 'Are roles and permissions granular enough to follow least privilege?', 'Everyone-is-admin designs are a gap.', 3, false, 60),
+('API-01', 'API', 'Are all APIs authenticated with scoped, revocable credentials (OAuth client credentials or rotated keys)?', 'Shared static keys with no rotation are a gap.', 4, false, 70),
+('API-02', 'API', 'Are API inputs validated and rate limited?', null, 2, false, 80),
+('DATA-01', 'DATA', 'Is data encrypted in transit (TLS 1.2+) and at rest?', null, 5, true, 90),
+('DATA-02', 'DATA', 'Is it clear where data is stored and processed, including subprocessors and regions?', 'Ask for the subprocessor list and data residency options.', 3, false, 100),
+('DATA-03', 'DATA', 'Are data retention and deletion on contract exit defined?', null, 3, false, 110),
+('CLOUD-01', 'CLOUD', 'Does the hosting environment follow a recognized cloud security baseline?', 'For self-hosted cloud, check the landing zone and infrastructure-as-code review.', 3, false, 120),
+('CLOUD-02', 'CLOUD', 'Are production and non-production environments separated?', null, 2, false, 130),
+('INT-01', 'INTEGRATION', 'Are all integrations with internal systems documented with data flows?', 'A data flow diagram should show each system, direction and the data exchanged.', 3, false, 140),
+('INT-02', 'INTEGRATION', 'Do integrations use service accounts with the minimum permissions needed?', null, 3, false, 150),
+('MON-01', 'MONITORING', 'Are security-relevant events logged and available to the security team or SIEM?', 'Sign-ins, admin changes and data exports at minimum.', 4, false, 160),
+('MON-02', 'MONITORING', 'Is there health monitoring and alerting with a named owner?', null, 2, false, 170),
+('RES-01', 'RESILIENCY', 'Are backups taken, tested, and stored separately from production?', null, 4, false, 180),
+('RES-02', 'RESILIENCY', 'Are availability targets (SLA) and recovery objectives (RTO/RPO) defined and acceptable?', null, 3, false, 190),
+('NET-01', 'NETWORK', 'Is the system segmented from other networks, with only the required ports and sources allowed?', 'Inbound access from the internet to admin interfaces is a gap.', 4, false, 200),
+('NET-02', 'NETWORK', 'Is administrative access restricted to a VPN, bastion or zero-trust gateway?', null, 3, false, 210);

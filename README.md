@@ -1,0 +1,224 @@
+# ArchReview
+
+**Architecture and security reviews for new tools and vendors, without the spreadsheet.**
+
+Before a team adopts a new SaaS product, vendor or internal system, someone has to check how it
+handles sign-in, data, APIs, networking and recovery. In most small and mid-size companies that
+review lives in email threads and spreadsheets, so nobody can see what's waiting, why something
+was rejected, or which gaps keep coming up.
+
+ArchReview gives that process a home. Teams submit a request, reviewers work through a weighted
+checklist, the app scores the risk as they go, and every decision is recorded with who made it and why.
+
+![Dashboard](docs/screenshots/02-dashboard.png)
+
+## Features
+
+- **Review requests** with the details reviewers actually ask for: purpose, data classification,
+  hosting, sign-in model, integrations, expected users, and attached diagrams or security documents.
+- **A configurable checklist** of 21 starter questions across security, authentication, APIs, data,
+  cloud, integration, monitoring, resiliency and network segmentation. Admins can add, reweight,
+  mark critical, or retire items.
+- **Live risk scoring.** Each Pass, Gap or N/A updates a 0 to 100 score that weighs heavier items
+  more and scales with data sensitivity.
+- **A real workflow:** Draft → Submitted → In review → Changes requested / Approved / Rejected,
+  with rules enforced by the server, not just hidden buttons.
+- **Approval gates.** A request can't be approved until every item is assessed and no critical item
+  has a gap. The app lists exactly what's blocking it.
+- **Separation of duties.** Nobody can review or approve their own request, admins included.
+- **Audit trail** of every change, decision, finding, comment and file.
+- **Live updates** over WebSockets: when someone changes a request you're looking at, the page refreshes
+  and tells you who did it.
+- **Role-based access** with JWT: submitters see only their own requests; reviewers see everything;
+  admins also manage the checklist and people.
+- **Dashboard** with open work, average time to decision, risk distribution and the most common gap areas.
+- **Search, filter and sort** by text, status, risk and assignment, with filters kept in the URL.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19 (JavaScript), React Router, Tailwind CSS 4, Vite, STOMP over WebSocket |
+| Backend | Java 21, Spring Boot 4, Spring Security (JWT resource server), Spring Data JPA, Spring WebSocket |
+| Database | PostgreSQL 16 with Flyway migrations |
+| Testing | JUnit 5, AssertJ, MockMvc, Testcontainers, Vitest, React Testing Library, Playwright |
+| DevOps | Docker, docker compose, nginx, GitHub Actions, GitHub Container Registry |
+| Deploy targets | AWS ECS Fargate + RDS, or Azure Container Apps + Azure Database for PostgreSQL; Vercel for the frontend |
+| API docs | OpenAPI 3 with Swagger UI |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI[React app]
+    end
+    subgraph Web["web container (nginx)"]
+        Static[Static build]
+    end
+    subgraph API["api container (Spring Boot)"]
+        Sec[JWT security filter]
+        REST[REST controllers]
+        WS[STOMP endpoint /ws]
+        Svc[Services: workflow policy, risk calculator, approval gate]
+        Bus[(In-memory broker)]
+        Pub[After-commit event publisher]
+    end
+    DB[(PostgreSQL)]
+
+    UI -- "HTTPS /api" --> Static
+    UI -- "WebSocket /ws" --> Static
+    Static -- proxy --> Sec --> REST --> Svc --> DB
+    Static -- proxy --> WS --> Bus
+    Svc -- "domain event" --> Pub -- "only after commit" --> Bus -- "push: request changed" --> UI
+```
+
+How a change flows: a reviewer marks an item as a gap → `ReviewService` saves the finding, recalculates
+the risk score and writes an audit event in one transaction → after the transaction commits, a
+`RequestChangedEvent` goes to the STOMP broker → every reviewer, and the request's submitter, gets a small
+notice → their screens refetch over REST, which applies the normal access rules.
+
+### Workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Submitted: submit (owner)
+    Submitted --> InReview: start review (any reviewer except the owner)
+    InReview --> ChangesRequested: request changes (assigned reviewer, note required)
+    ChangesRequested --> Submitted: resubmit (owner)
+    InReview --> Approved: approve (all items assessed, no critical gaps)
+    InReview --> Rejected: reject (note required)
+    Approved --> [*]
+    Rejected --> [*]
+```
+
+### Risk score
+
+```
+base  = 100 × (weight of items marked Gap) ÷ (weight of items marked Pass or Gap)
+score = min(100, base × sensitivity)      sensitivity: Public 0.5, Internal 0.75, Confidential 1.0, Restricted 1.25
+level = Low < 25 ≤ Medium < 50 ≤ High < 75 ≤ Critical     (any critical gap → at least High)
+```
+
+N/A items drop out entirely, so a review isn't penalized for questions that don't apply.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Review checklist](docs/screenshots/04-review-checklist.png) Review checklist with live score and approval blockers | ![Requests](docs/screenshots/03-requests.png) Search and filter |
+| ![Live update](docs/screenshots/06-live-update.png) Another user's change arrives live | ![Approved request](docs/screenshots/05-request-approved.png) Decision note on an approved request |
+| ![New request](docs/screenshots/07-new-request.png) Submitting a request | ![Checklist admin](docs/screenshots/08-admin-checklist.png) Admins manage the checklist |
+
+## Run it locally
+
+You need Docker. Then:
+
+```bash
+git clone <this repo>
+cd archreview
+docker compose up --build
+```
+
+Open http://localhost:3000. The first start loads demo data. Use the buttons on the sign-in page, or:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Submitter | alex@example.com, taylor@example.com | `Demo123!` |
+| Reviewer | jordan@example.com, sam@example.com | `Demo123!` |
+| Admin | admin@example.com | `Demo123!` |
+
+Swagger UI is at http://localhost:8080/swagger-ui.html. Sign in through `POST /api/auth/login`, then
+paste the token into **Authorize**.
+
+To start with an empty database instead, run `SPRING_PROFILES_ACTIVE= docker compose up --build`.
+
+### Developing without Docker for the app
+
+```bash
+# PostgreSQL only
+docker compose up -d db
+
+# API on :8080 with demo data (Java 21)
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo   # or: mvn spring-boot:run ...
+
+# React on :5173, proxying /api and /ws to :8080
+cd frontend && npm install && npm run dev
+```
+
+## Tests
+
+| Suite | Command | What it covers |
+| --- | --- | --- |
+| Backend unit | `cd backend && mvn test` | 40 tests: risk scoring, workflow rules and separation of duties, approval gate, file-name and file-type rules |
+| Backend integration | `cd backend && mvn verify` | 29 tests against a real PostgreSQL in Docker (Testcontainers): auth, full review lifecycle, permissions, optimistic locking, search, dashboard, checklist admin, attachments, and a real STOMP client checking who receives live updates |
+| Frontend | `cd frontend && npm test` | 27 tests with Vitest and React Testing Library: API client, sign-in, request list filters, review checklist, request actions and live updates |
+| End to end | see [`e2e/smoke.mjs`](e2e/smoke.mjs) | Chromium against the full docker compose stack: signs in as each role, filters, records findings, approves, and checks live updates between two browsers |
+
+`mvn verify` also writes a JaCoCo coverage report to `backend/target/site/jacoco` (86% of backend lines and 74% of branches covered).
+
+## CI/CD
+
+[GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request:
+
+1. **Backend:** compiles and runs the unit and integration tests (Testcontainers uses the runner's Docker).
+2. **Frontend:** lint, tests, production build.
+3. **End to end:** builds both images, starts the whole stack with docker compose, waits for health
+   checks, and runs the Playwright smoke test. Screenshots are uploaded as an artifact.
+4. **Publish:** on `main`, pushes `api` and `web` images to GitHub Container Registry, tagged with the commit SHA.
+
+A separate, manually started [Deploy workflow](.github/workflows/deploy.yml) ships the API to AWS ECS or
+Azure Container Apps and the frontend to Vercel. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Design decisions
+
+- **The server decides what you can do.** Each request comes back with `allowedActions` and `permissions`
+  computed by `WorkflowPolicy`, so the UI never guesses, and every endpoint re-checks the same rules.
+  The policy has no database dependency, which keeps every rule unit-testable.
+- **Events only after commit.** Live updates use `@TransactionalEventListener(AFTER_COMMIT)`, so a change
+  that fails validation or rolls back never shows up on anyone's screen. Events carry ids, not content;
+  clients refetch through the REST API, which enforces access rules.
+- **Optimistic locking.** `@Version` on requests plus an explicit version check on edits means two people
+  editing at once get a clear 409 instead of silently overwriting each other.
+- **No information leaks through ids.** A submitter asking for someone else's request gets 404, not 403.
+- **Roles are re-read from the database** on every request, so promoting or demoting someone takes effect
+  immediately rather than when their token expires.
+- **Retire, don't delete.** Checklist items are deactivated so past findings keep pointing at the question
+  that was actually asked.
+- **Uploads are treated as hostile.** File types come from an extension allow-list, never the client's
+  content type; names are stripped of paths; downloads are always `Content-Disposition: attachment` with `nosniff`.
+- **Problem details everywhere.** Errors use RFC 9457 `ProblemDetail`, with `reasons` and `fields` when useful,
+  so the UI can show exactly what's wrong.
+
+## Project layout
+
+```
+backend/            Spring Boot API
+  src/main/java/com/archreview/
+    auth/           register, login, JWT issuing
+    request/        review requests, search, comments, transitions
+    workflow/       WorkflowPolicy state machine (pure Java)
+    review/         checklist, findings, RiskCalculator, ApprovalGate
+    attachment/     file upload and download
+    audit/          append-only audit trail
+    realtime/       STOMP auth and after-commit broadcasting
+    dashboard/      portfolio metrics
+    seed/           demo data (profile "demo")
+  src/main/resources/db/migration/   Flyway schema and default checklist
+frontend/           React app (Vite, JavaScript, Tailwind)
+e2e/                Playwright smoke test
+deploy/             AWS ECS and Azure Container Apps templates
+docs/               deployment guide and screenshots
+```
+
+## What's next
+
+- Email or Slack notifications when a request is assigned or decided
+- Review templates per request type (SaaS vendor, internal service, data integration)
+- Shared message broker (RabbitMQ STOMP relay) so the API can scale past one instance
+- Export a completed review as a PDF for audit evidence
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,45 @@
+# Local stack: PostgreSQL, the Spring Boot API and the React app behind nginx.
+#   docker compose up --build    then open http://localhost:3000
+name: archreview
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: archreview
+      POSTGRES_USER: archreview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-archreview}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archreview -d archreview"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/archreview
+      DATABASE_USER: archreview
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-archreview}
+      JWT_SECRET: ${JWT_SECRET:-compose-only-secret-replace-in-any-real-deployment}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      # "demo" loads sample users and requests into an empty database. Set it to "" to start empty.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  db-data:

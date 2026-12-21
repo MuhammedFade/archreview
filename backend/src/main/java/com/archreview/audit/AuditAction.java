@@ -1,0 +1,16 @@
+package com.archreview.audit;
+
+public enum AuditAction {
+    CREATED,
+    UPDATED,
+    SUBMITTED,
+    REVIEW_STARTED,
+    REASSIGNED,
+    FINDING_RECORDED,
+    CHANGES_REQUESTED,
+    APPROVED,
+    REJECTED,
+    COMMENTED,
+    ATTACHMENT_ADDED,
+    ATTACHMENT_REMOVED
+}

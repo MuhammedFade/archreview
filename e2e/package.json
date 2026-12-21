@@ -1,0 +1,9 @@
+{
+  "name": "archreview-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser smoke test against the running docker compose stack. Also refreshes docs/screenshots.",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

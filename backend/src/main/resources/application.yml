@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: archreview-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/archreview}
+    username: ${DATABASE_USER:archreview}
+    password: ${DATABASE_PASSWORD:archreview}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+app:
+  jwt:
+    # Override JWT_SECRET in every real environment. The default only exists so local dev starts.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}
+    issuer: archreview
+    ttl: ${JWT_TTL:8h}
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

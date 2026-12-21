@@ -1,0 +1,58 @@
+# Azure Container Apps definition for the API.
+#   az containerapp create --resource-group <rg> --name archreview-api --yaml deploy/azure/containerapp.yaml
+# Replace the <...> values first. Secrets are read from Key Vault through the app's managed identity.
+location: eastus
+type: Microsoft.App/containerApps
+identity:
+  type: SystemAssigned
+properties:
+  managedEnvironmentId: /subscriptions/<subscription-id>/resourceGroups/<rg>/providers/Microsoft.App/managedEnvironments/<environment>
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: auto # serves both HTTP and the /ws WebSocket
+      allowInsecure: false
+    registries:
+      - server: <acr-name>.azurecr.io
+        identity: system
+    secrets:
+      - name: db-password
+        keyVaultUrl: https://<vault>.vault.azure.net/secrets/archreview-db-password
+        identity: system
+      - name: jwt-secret
+        keyVaultUrl: https://<vault>.vault.azure.net/secrets/archreview-jwt-secret
+        identity: system
+  template:
+    containers:
+      - name: archreview-api
+        image: <acr-name>.azurecr.io/archreview-api:latest
+        resources:
+          cpu: 0.5
+          memory: 1Gi
+        env:
+          - name: SPRING_PROFILES_ACTIVE
+            value: prod
+          - name: DATABASE_URL
+            value: jdbc:postgresql://<server>.postgres.database.azure.com:5432/archreview?sslmode=require
+          - name: DATABASE_USER
+            value: archreview
+          - name: DATABASE_PASSWORD
+            secretRef: db-password
+          - name: JWT_SECRET
+            secretRef: jwt-secret
+          - name: ALLOWED_ORIGINS
+            value: https://archreview.vercel.app
+        probes:
+          - type: Liveness
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 30
+          - type: Readiness
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            initialDelaySeconds: 20
+    scale:
+      # The in-memory STOMP broker lives in each instance, so run one replica until a
+      # shared broker (for example RabbitMQ with the STOMP relay) is added.
+      minReplicas: 1
+      maxReplicas: 1
