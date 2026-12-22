@@ -10,6 +10,9 @@ was rejected, or which gaps keep coming up.
 ArchReview gives that process a home. Teams submit a request, reviewers work through a weighted
 checklist, the app scores the risk as they go, and every decision is recorded with who made it and why.
 
+**Try it:** the live demo has one-click sign-in buttons for each role, so there's nothing to sign up for.
+It runs on free hosting, so the first visit after a quiet spell takes about a minute to wake up.
+
 ![Dashboard](docs/screenshots/02-dashboard.png)
 
 ## Features
@@ -43,7 +46,7 @@ checklist, the app scores the risk as they go, and every decision is recorded wi
 | Database | PostgreSQL 16 with Flyway migrations |
 | Testing | JUnit 5, AssertJ, MockMvc, Testcontainers, Vitest, React Testing Library, Playwright |
 | DevOps | Docker, docker compose, nginx, GitHub Actions, GitHub Container Registry |
-| Deploy targets | AWS ECS Fargate + RDS, or Azure Container Apps + Azure Database for PostgreSQL; Vercel for the frontend |
+| Deploy targets | Free demo on Render + Neon Postgres (one container, [`render.yaml`](render.yaml)); AWS ECS Fargate + RDS, or Azure Container Apps + Azure Database for PostgreSQL; Vercel for the frontend |
 | API docs | OpenAPI 3 with Swagger UI |
 
 ## Architecture
@@ -151,8 +154,8 @@ cd frontend && npm install && npm run dev
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| Backend unit | `cd backend && mvn test` | 40 tests: risk scoring, workflow rules and separation of duties, approval gate, file-name and file-type rules |
-| Backend integration | `cd backend && mvn verify` | 29 tests against a real PostgreSQL in Docker (Testcontainers): auth, full review lifecycle, permissions, optimistic locking, search, dashboard, checklist admin, attachments, and a real STOMP client checking who receives live updates |
+| Backend unit | `cd backend && mvn test` | 45 tests: risk scoring, workflow rules and separation of duties, approval gate, file-name and file-type rules, database URL parsing |
+| Backend integration | `cd backend && mvn verify` | 32 tests against a real PostgreSQL in Docker (Testcontainers): auth, full review lifecycle, permissions, optimistic locking, search, dashboard, checklist admin, attachments, a real STOMP client checking who receives live updates, and the bundled app's page routing |
 | Frontend | `cd frontend && npm test` | 27 tests with Vitest and React Testing Library: API client, sign-in, request list filters, review checklist, request actions and live updates |
 | End to end | see [`e2e/smoke.mjs`](e2e/smoke.mjs) | Chromium against the full docker compose stack: signs in as each role, filters, records findings, approves, and checks live updates between two browsers |
 
@@ -166,9 +169,14 @@ cd frontend && npm install && npm run dev
 2. **Frontend:** lint, tests, production build.
 3. **End to end:** builds both images, starts the whole stack with docker compose, waits for health
    checks, and runs the Playwright smoke test. Screenshots are uploaded as an artifact.
-4. **Publish:** on `main`, pushes `api` and `web` images to GitHub Container Registry, tagged with the commit SHA.
+4. **Free-hosting image:** builds the single-container image from [`deploy/render`](deploy/render/Dockerfile),
+   runs it with 512 MB of memory like a free instance, and runs the same browser smoke test against it.
+5. **Publish:** on `main`, pushes `api` and `web` images to GitHub Container Registry, tagged with the commit SHA.
 
-A separate, manually started [Deploy workflow](.github/workflows/deploy.yml) ships the API to AWS ECS or
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/MuhammedFade/archreview)
+
+The free live demo deploys from [`render.yaml`](render.yaml) with a free Neon database; see
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#free-live-demo-render--neon). A separate, manually started [Deploy workflow](.github/workflows/deploy.yml) ships the API to AWS ECS or
 Azure Container Apps and the frontend to Vercel. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Design decisions
@@ -208,7 +216,8 @@ backend/            Spring Boot API
   src/main/resources/db/migration/   Flyway schema and default checklist
 frontend/           React app (Vite, JavaScript, Tailwind)
 e2e/                Playwright smoke test
-deploy/             AWS ECS and Azure Container Apps templates
+deploy/             Render single-container image, AWS ECS and Azure Container Apps templates
+render.yaml         Render Blueprint for the free live demo
 docs/               deployment guide and screenshots
 ```
 

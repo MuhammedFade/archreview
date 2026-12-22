@@ -78,6 +78,53 @@ jobs:
           name: e2e-screenshots
           path: e2e-screenshots
 
+  render-demo:
+    name: Free-hosting image (512 MB) + browser smoke test
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: archreview
+          POSTGRES_USER: archreview
+          POSTGRES_PASSWORD: archreview
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U archreview -d archreview"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the single-container image used by render.yaml
+        run: docker build -f deploy/render/Dockerfile -t archreview-demo .
+      # Same limits as a free web service: 512 MB of memory. DATABASE_URL uses the
+      # postgresql:// form that Neon hands out.
+      - name: Start it with 512 MB of memory
+        run: |
+          docker run -d --name demo --network host --memory 512m --cpus 0.5 \
+            -e PORT=10000 \
+            -e DATABASE_URL='postgresql://archreview:archreview@127.0.0.1:5432/archreview?sslmode=disable' \
+            -e JWT_SECRET="$(openssl rand -base64 32)" \
+            -e RENDER_EXTERNAL_URL=http://127.0.0.1:10000 \
+            archreview-demo
+          for i in $(seq 1 90); do
+            curl -fs http://127.0.0.1:10000/actuator/health/readiness | grep -q UP && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Click through the app in Chromium
+        run: >
+          docker run --rm --network host -e BASE_URL=http://127.0.0.1:10000
+          -v "$PWD/e2e:/work" -v "$PWD/render-demo-screenshots:/out" -w /work
+          mcr.microsoft.com/playwright:v1.66.1-noble
+          sh -c "npm install --no-audit --no-fund && node smoke.mjs"
+      - name: Memory used
+        if: always()
+        run: docker stats --no-stream demo || true
+      - name: App logs
+        if: failure()
+        run: docker logs demo
+
   images:
     name: Publish images
     needs: [e2e]

@@ -1,0 +1,14 @@
+# Free demo on Render (see render.yaml). Use together with "prod": SPRING_PROFILES_ACTIVE=prod,render,demo
+app:
+  cors:
+    # The React app is served from the same URL as the API, which Render provides as RENDER_EXTERNAL_URL.
+    allowed-origins: ${ALLOWED_ORIGINS:${RENDER_EXTERNAL_URL}}
+
+spring:
+  datasource:
+    hikari:
+      # Small pool, and no idle connections, so a free serverless Postgres such as Neon can sleep.
+      maximum-pool-size: ${DB_POOL_SIZE:3}
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 240000

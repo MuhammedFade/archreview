@@ -1,5 +1,6 @@
 package com.archreview.config;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,9 +35,18 @@ public class SecurityConfig {
                         .requestMatchers("/api/checklist/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/users/reviewers").hasAnyRole("REVIEWER", "ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        // The React app's files and routes, when the build is bundled into the jar.
+                        .requestMatchers(SecurityConfig::isAppPage).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
+    }
+
+    /** Any GET outside /api and /actuator is a static file or a client-side route. */
+    static boolean isAppPage(HttpServletRequest request) {
+        String path = request.getServletPath();
+        return HttpMethod.GET.matches(request.getMethod())
+                && !path.startsWith("/api/") && !path.startsWith("/actuator");
     }
 
     public static JwtAuthenticationConverter jwtAuthenticationConverter() {

@@ -16,3 +16,7 @@ node_modules/
 .vscode/
 *.iml
 .DS_Store
+
+# Frontend copied into the backend for the single-container image
+backend/src/main/resources/static/
+render-demo-screenshots/

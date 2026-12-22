@@ -12,6 +12,45 @@ Browser ──▶ Vercel (React build)
                                    └──▶ Managed PostgreSQL (Amazon RDS or Azure Database for PostgreSQL)
 ```
 
+## Free live demo (Render + Neon)
+
+The cheapest way to put the demo online: **$0 a month** on both free plans.
+
+```
+Browser ──▶ Render free web service (one container: React build + Spring Boot API, same URL)
+                         │
+                         └──▶ Neon free PostgreSQL
+```
+
+- **[`render.yaml`](../render.yaml)** is a Render Blueprint for one free web service built from
+  [`deploy/render/Dockerfile`](../deploy/render/Dockerfile). That image bundles the React build into the
+  Spring Boot jar, so the app and the API share one URL: no CORS setup and no API URL to configure.
+- **Neon** hosts the database. Render's own free PostgreSQL is deleted 30 days after it's created; Neon's
+  free plan keeps the data and sleeps when idle.
+- `DATABASE_URL` takes Neon's connection string as is (`postgresql://user:password@host/db?sslmode=require`).
+  The API turns it into a JDBC URL and credentials at startup.
+- Profiles `prod,render,demo`: no secret defaults, CORS limited to the service's own URL
+  (`RENDER_EXTERNAL_URL`), a 3-connection pool that lets Neon sleep, and demo data loaded into an empty
+  database. Render generates `JWT_SECRET`.
+- The JVM is sized for 512 MB (about 265 MB in use in local testing). CI runs this image with a
+  512 MB limit and clicks through it with Playwright.
+
+What free hosting means for visitors: Render puts a free service to sleep after 15 minutes without
+traffic, and the next visit shows Render's loading screen for about a minute while it starts. Moving the
+service to Render's smallest paid instance ($7 a month) keeps it awake; nothing else changes.
+
+### Steps
+
+1. **Neon:** create a free project (Postgres 16 if offered, region AWS US West 2 / Oregon, next to
+   Render's Oregon region). Open **Connect** and copy the connection string.
+2. **Render:** open the [Deploy to Render](https://render.com/deploy?repo=https://github.com/MuhammedFade/archreview)
+   link (or New ▸ Blueprint and pick this repo). Paste the Neon string into `DATABASE_URL` and apply.
+3. Wait for the first build (several minutes). The service's URL, like `https://archreview.onrender.com`,
+   is the demo link. Sign in with the demo buttons.
+
+Pushes to `main` that touch the app redeploy automatically. Doc-only changes don't, which saves free
+build minutes.
+
 ## What the API needs
 
 | Variable | Example | Notes |
