@@ -44,7 +44,7 @@ public class SecurityConfig {
 
     /** Any GET outside /api and /actuator is a static file or a client-side route. */
     static boolean isAppPage(HttpServletRequest request) {
-        String path = request.getServletPath();
+        String path = request.getRequestURI().substring(request.getContextPath().length());
         return HttpMethod.GET.matches(request.getMethod())
                 && !path.startsWith("/api/") && !path.startsWith("/actuator");
     }
