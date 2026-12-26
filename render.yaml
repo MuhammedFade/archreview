@@ -25,6 +25,9 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      # Optional: a free Groq API key turns on the request assistant. See docs/DEPLOYMENT.md.
+      - key: ASSISTANT_API_KEY
+        sync: false
       # prod: no secret defaults. render: same-origin CORS, small DB pool. demo: sample users and requests.
       - key: SPRING_PROFILES_ACTIVE
         value: prod,render,demo

@@ -89,6 +89,9 @@ export const api = {
   assign: (id, reviewerId) => request(`/api/requests/${id}/assign`, { method: 'POST', body: { reviewerId } }),
   comment: (id, body) => request(`/api/requests/${id}/comments`, { method: 'POST', body: { body } }),
 
+  assistantStatus: () => request('/api/assistant/status'),
+  assistantChat: (messages, draft) => request('/api/assistant/chat', { method: 'POST', body: { messages, draft } }),
+
   listSolutions: (params) => request(`/api/solutions${query(params)}`),
   getSolution: (id) => request(`/api/solutions/${id}`),
 

@@ -61,6 +61,9 @@ build minutes.
 | `JWT_SECRET` | 48+ random characters | `openssl rand -base64 48` |
 | `ALLOWED_ORIGINS` | `https://archreview.vercel.app` | Comma-separated. Used for CORS and the WebSocket handshake. |
 | `SWAGGER_ENABLED` | `false` | Set `true` to expose `/swagger-ui.html`. |
+| `ASSISTANT_API_KEY` | | Optional. Turns on the request assistant. See below. |
+| `ASSISTANT_BASE_URL`, `ASSISTANT_MODEL` | `https://api.groq.com/openai/v1`, `openai/gpt-oss-20b` | Optional. Any OpenAI-compatible chat API. |
+| `ASSISTANT_DAILY_LIMIT_PER_USER` | `20` | Optional. Questions each person can ask per day. |
 
 Health checks: `/actuator/health/liveness` and `/actuator/health/readiness`.
 
@@ -100,6 +103,33 @@ A cheaper alternative for a demo is one EC2 instance running `docker compose` wi
    The WebSocket URL is derived from it. Set `VITE_DEMO_MODE=false` to hide the demo sign-in buttons.
 3. Add the Vercel URL to the API's `ALLOWED_ORIGINS`.
 4. For deploys from GitHub Actions, add the secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
+
+## Request assistant (optional, free)
+
+The new-request form can show an **Ask the assistant** panel that checks what's missing, suggests
+wording and explains what reviewers look for. It is off until you set `ASSISTANT_API_KEY`.
+
+The defaults use [Groq's free plan](https://console.groq.com/docs/rate-limits) with the open-weight
+`openai/gpt-oss-20b` model. It needs a Groq account and an API key. Groq's rate limits page listed
+100 requests a day, 10 a minute and 8,000 tokens a minute for this model in December 2026, so it suits
+a demo, not a team. When the limit is hit, the assistant says so and the rest of the
+app carries on. `ASSISTANT_DAILY_LIMIT_PER_USER` (default 20) stops one person from using it all.
+
+1. Sign in at [console.groq.com](https://console.groq.com) and create an API key.
+2. In Render, open the `archreview` service, then **Environment**, and add `ASSISTANT_API_KEY` with the key.
+   The service redeploys and the panel appears on the request form.
+
+What is sent: the questions typed in the panel and the draft being edited (its text fields and
+answers). Nothing else: no other requests, files, comments or reviewer notes. Groq's
+[data page](https://console.groq.com/docs/your-data) says it doesn't keep inference requests by default,
+apart from temporary logs for reliability and abuse checks, kept up to 30 days, which you can turn off
+in its Data Controls settings. The panel tells users not to paste passwords, keys or customer data.
+
+To use another provider, set `ASSISTANT_BASE_URL` and `ASSISTANT_MODEL` too, for example OpenRouter's
+free models (`https://openrouter.ai/api/v1`, a model ending in `:free`, 50 requests a day without
+credit). Check each provider's terms: some free tiers, such as Gemini's, may use what you send to
+improve their products. Set `ASSISTANT_REASONING_EFFORT=` (empty) for models that don't take a
+reasoning effort.
 
 ## Demo data
 

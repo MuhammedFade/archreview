@@ -27,6 +27,9 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
 - **Approved solutions catalog** that everyone can browse and filter by product type, data and AI use,
   with each solution's problem, requirements, technical summary and conditions of approval. Requesters
   still see only their own requests; the catalog leaves out findings, comments, files and network details.
+- **An optional request assistant** on the form, which checks what's missing, suggests wording and explains
+  what reviewers look for. It runs on Groq's free plan with an open-weight model, turns on only when an
+  API key is set, and sees only the questions and the draft being edited.
 - **Review flags** that point reviewers at risky answers, such as AI training on company data, sensitive
   data reachable from the internet, unencrypted storage or TLS older than 1.2.
 - **A configurable checklist** of 21 starter questions across security, authentication, APIs, data,

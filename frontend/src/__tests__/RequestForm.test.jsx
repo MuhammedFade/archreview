@@ -7,7 +7,7 @@ import { renderAt } from './testUtils';
 
 vi.mock('../lib/api', async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, api: { createRequest: vi.fn(), getRequest: vi.fn(), updateRequest: vi.fn() } };
+  return { ...actual, api: { createRequest: vi.fn(), getRequest: vi.fn(), updateRequest: vi.fn(), assistantStatus: vi.fn().mockResolvedValue({ enabled: false }) } };
 });
 
 beforeEach(() => vi.clearAllMocks());

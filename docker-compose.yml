@@ -25,6 +25,8 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-archreview}
       JWT_SECRET: ${JWT_SECRET:-compose-only-secret-replace-in-any-real-deployment}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      # Optional request assistant; off when empty. See docs/DEPLOYMENT.md.
+      ASSISTANT_API_KEY: ${ASSISTANT_API_KEY:-}
       # "demo" loads sample users and requests into an empty database. Set it to "" to start empty.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
     depends_on:
