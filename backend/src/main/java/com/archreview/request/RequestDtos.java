@@ -5,6 +5,7 @@ import com.archreview.audit.AuditEntry;
 import com.archreview.review.RiskLevel;
 import com.archreview.user.UserSummary;
 import com.archreview.workflow.WorkflowAction;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,11 +23,13 @@ public final class RequestDtos {
             @NotBlank @Size(max = 200) String title,
             @NotBlank @Size(max = 200) String vendor,
             @NotBlank @Size(max = 5000) String purpose,
-            @NotNull DataClassification dataClassification,
+            /** Required unless the intake's data types are picked; those decide it when present. */
+            DataClassification dataClassification,
             @NotNull HostingModel hostingModel,
             @NotNull AuthModel authModel,
             @Size(max = 2000) String integrations,
             @PositiveOrZero @Max(10_000_000) Integer expectedUsers,
+            @Valid Intake intake,
             /** The version the client last saw; required on update so stale edits are refused. */
             Long version) {}
 
@@ -54,7 +57,8 @@ public final class RequestDtos {
 
     public record Detail(Long id, String title, String vendor, String purpose,
                          DataClassification dataClassification, HostingModel hostingModel, AuthModel authModel,
-                         String integrations, Integer expectedUsers, RequestStatus status,
+                         String integrations, Integer expectedUsers, Intake intake, List<String> intakeMissing,
+                         RequestStatus status,
                          Integer riskScore, RiskLevel riskLevel, String decisionNote,
                          UserSummary submitter, UserSummary reviewer,
                          Instant createdAt, Instant updatedAt, Instant submittedAt, Instant decidedAt, long version,

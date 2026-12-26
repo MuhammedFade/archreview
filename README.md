@@ -17,8 +17,15 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
 
 ## Features
 
-- **Review requests** with the details reviewers actually ask for: purpose, data classification,
-  hosting, sign-in model, integrations, expected users, and attached diagrams or security documents.
+- **A real architecture review intake:** the business problem, the requirements and how the chosen
+  solution meets them, assumptions, application type, where it's hosted and who maintains it, and a
+  technical summary. Multi-select tags for user types, access, data types and product type; AI questions
+  (model, training versus processing only, sensitive data) that appear only when AI is used; a diagram
+  section with tips on what a good diagram shows; a data-flow table of connections with protocols and
+  ports; and encryption at rest and in transit. Drafts save at any point, and the server refuses to
+  submit until every required answer is in, listing what's missing.
+- **Review flags** that point reviewers at risky answers, such as AI training on company data, sensitive
+  data reachable from the internet, unencrypted storage or TLS older than 1.2.
 - **A configurable checklist** of 21 starter questions across security, authentication, APIs, data,
   cloud, integration, monitoring, resiliency and network segmentation. Admins can add, reweight,
   mark critical, or retire items.

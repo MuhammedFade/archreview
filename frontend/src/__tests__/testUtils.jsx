@@ -47,6 +47,8 @@ export function detail(overrides = {}) {
     authModel: 'SSO_SAML',
     integrations: 'CRM',
     expectedUsers: 25,
+    intake: null,
+    intakeMissing: [],
     status: 'IN_REVIEW',
     riskScore: 0,
     riskLevel: 'LOW',

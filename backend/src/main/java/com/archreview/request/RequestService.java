@@ -137,6 +137,10 @@ public class RequestService {
         Instant now = Instant.now();
         switch (action) {
             case SUBMIT -> {
+                List<String> missing = IntakeReadiness.missing(r.getIntake());
+                if (!missing.isEmpty()) {
+                    throw new ConflictException("Finish the review intake before submitting.", missing);
+                }
                 if (NEEDS_DOCUMENT.contains(r.getDataClassification()) && attachments.countByRequestId(r.getId()) == 0) {
                     throw new ConflictException("Requests that handle confidential or restricted data need an "
                             + "architecture diagram or security document attached before they can be submitted.");
@@ -218,7 +222,8 @@ public class RequestService {
         List<AuditEntry> history = auditEvents.findByRequestIdOrderByCreatedAtAscIdAsc(r.getId()).stream()
                 .map(e -> AuditEntry.from(e, false)).toList();
         return new Detail(r.getId(), r.getTitle(), r.getVendor(), r.getPurpose(), r.getDataClassification(),
-                r.getHostingModel(), r.getAuthModel(), r.getIntegrations(), r.getExpectedUsers(), r.getStatus(),
+                r.getHostingModel(), r.getAuthModel(), r.getIntegrations(), r.getExpectedUsers(), r.getIntake(),
+                r.getStatus().isEditableBySubmitter() ? IntakeReadiness.missing(r.getIntake()) : List.of(), r.getStatus(),
                 r.getRiskScore(), r.getRiskLevel(), r.getDecisionNote(), UserSummary.from(r.getSubmitter()),
                 UserSummary.from(r.getReviewer()), r.getCreatedAt(), r.getUpdatedAt(), r.getSubmittedAt(),
                 r.getDecidedAt(), r.getVersion(), WorkflowPolicy.allowedActions(r.getStatus(), actor), perms,
@@ -229,11 +234,24 @@ public class RequestService {
         r.setTitle(f.title().trim());
         r.setVendor(f.vendor().trim());
         r.setPurpose(f.purpose().trim());
-        r.setDataClassification(f.dataClassification());
+        r.setDataClassification(classification(f));
         r.setHostingModel(f.hostingModel());
         r.setAuthModel(f.authModel());
         r.setIntegrations(f.integrations() == null || f.integrations().isBlank() ? null : f.integrations().trim());
         r.setExpectedUsers(f.expectedUsers());
+        r.setIntake(f.intake());
+    }
+
+    /** The data types picked in the intake decide the classification; the old single field is the fallback. */
+    private static DataClassification classification(RequestForm f) {
+        DataClassification implied = f.intake() == null ? null : f.intake().impliedClassification();
+        if (implied != null) {
+            return implied;
+        }
+        if (f.dataClassification() == null) {
+            throw new BadRequestException("Pick the types of data the solution handles.");
+        }
+        return f.dataClassification();
     }
 
     private static List<String> changedFields(ReviewRequest r, RequestForm f) {
@@ -241,12 +259,13 @@ public class RequestService {
         if (!Objects.equals(r.getTitle(), f.title().trim())) changed.add("title");
         if (!Objects.equals(r.getVendor(), f.vendor().trim())) changed.add("vendor");
         if (!Objects.equals(r.getPurpose(), f.purpose().trim())) changed.add("purpose");
-        if (r.getDataClassification() != f.dataClassification()) changed.add("data classification");
+        if (r.getDataClassification() != classification(f)) changed.add("data classification");
         if (r.getHostingModel() != f.hostingModel()) changed.add("hosting");
         if (r.getAuthModel() != f.authModel()) changed.add("authentication");
         String integrations = f.integrations() == null || f.integrations().isBlank() ? null : f.integrations().trim();
         if (!Objects.equals(r.getIntegrations(), integrations)) changed.add("integrations");
         if (!Objects.equals(r.getExpectedUsers(), f.expectedUsers())) changed.add("expected users");
+        if (!Objects.equals(r.getIntake(), f.intake())) changed.add("review intake");
         return changed;
     }
 

@@ -4,6 +4,8 @@ import com.archreview.attachment.AttachmentService;
 import com.archreview.request.AuthModel;
 import com.archreview.request.DataClassification;
 import com.archreview.request.HostingModel;
+import com.archreview.request.Intake;
+import com.archreview.request.IntakeJsonConverter;
 import com.archreview.request.RequestDtos.Detail;
 import com.archreview.request.RequestDtos.RequestForm;
 import com.archreview.request.RequestDtos.TransitionRequest;
@@ -63,6 +65,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (users.count() > 0) {
+            backfillIntakes();
             log.info("Demo data skipped: database already has users");
             return;
         }
@@ -171,7 +174,28 @@ public class DemoDataSeeder implements CommandLineRunner {
 
     private Detail create(AppUser by, String title, String vendor, String purpose, DataClassification data,
                           HostingModel hosting, AuthModel auth, String integrations, Integer users) {
-        return requests.create(new RequestForm(title, vendor, purpose, data, hosting, auth, integrations, users, null), by);
+        return requests.create(new RequestForm(title, vendor, purpose, data, hosting, auth, integrations, users,
+                DemoIntakes.BY_TITLE.get(title), null), by);
+    }
+
+    /**
+     * Demo databases seeded before the review intake existed get the filled-in intake on their
+     * demo requests, so the live demo shows the full form. Only touches demo users' requests that
+     * have no intake yet, and leaves everything else (status, version, timestamps) as it is.
+     */
+    private void backfillIntakes() {
+        IntakeJsonConverter converter = new IntakeJsonConverter();
+        int updated = 0;
+        for (Map.Entry<String, Intake> entry : DemoIntakes.BY_TITLE.entrySet()) {
+            updated += jdbc.update("""
+                    update review_request set intake = ?::jsonb
+                    where title = ? and intake is null
+                      and submitter_id in (select id from app_user where email like '%@example.com')""",
+                    converter.convertToDatabaseColumn(entry.getValue()), entry.getKey());
+        }
+        if (updated > 0) {
+            log.info("Added the review intake to {} demo requests", updated);
+        }
     }
 
     private void attach(Detail r, AppUser by, String filename) {

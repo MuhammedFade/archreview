@@ -75,7 +75,33 @@ public abstract class IntegrationTest {
         m.put("authModel", "SSO_OIDC");
         m.put("integrations", "Identity provider");
         m.put("expectedUsers", 100);
+        m.put("intake", completeIntake(classification));
         return m;
+    }
+
+    /** A review intake with every question answered, handling data of the given classification. */
+    protected Map<String, Object> completeIntake(String classification) {
+        Map<String, Object> i = new LinkedHashMap<>();
+        i.put("requirements", "Single sign-on, audit logging and a 99.9% uptime commitment.");
+        i.put("requirementsFit", "The vendor supports OIDC, exports audit logs and publishes a 99.95% SLA.");
+        i.put("assumptions", "The identity provider is already in place.");
+        i.put("applicationType", "SAAS_PLATFORM");
+        i.put("hostingLocation", "Vendor's AWS tenancy, us-east-1");
+        i.put("maintainedBy", "VENDOR");
+        i.put("technicalSummary", "Multi-tenant SaaS reached over HTTPS with OIDC sign-in.");
+        i.put("userTypes", List.of("INTERNAL"));
+        i.put("accessMethods", List.of("WEB_BROWSER"));
+        i.put("dataTypes", List.of(classification));
+        i.put("productType", "SAAS_SUBSCRIPTION");
+        i.put("usesAi", false);
+        i.put("dataFlowSummary", "Users sign in through the identity provider and work in the browser.");
+        i.put("connections", List.of(Map.of("source", "Identity provider", "destination", "Vendor app",
+                "protocol", "OIDC / HTTPS", "port", "443", "data", "Sign-in tokens")));
+        i.put("storesData", true);
+        i.put("storage", Map.of("storageTypes", List.of("STRUCTURED_DATABASE"),
+                "encryptionLevels", List.of("DATABASE_TDE"), "algorithm", "AES-256", "keyManagement", "PROVIDER_MANAGED"));
+        i.put("transit", Map.of("minimumTls", "TLS_1_2", "mutualTls", false));
+        return i;
     }
 
     protected long createRequest(String token, String title, String classification) throws Exception {
