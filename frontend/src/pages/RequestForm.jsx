@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import AssistantPanel from '../components/AssistantPanel';
 import { Chips, ConnectionsEditor, Field, Select, YesNo } from '../components/IntakeFields';
 import { ErrorNotice, PageHeader, Spinner } from '../components/ui';
 import { api } from '../lib/api';
@@ -366,6 +367,18 @@ export default function RequestForm() {
           </div>
         </form>
       </div>
+      <AssistantPanel getDraft={() => ({
+        title: form.title,
+        vendor: form.vendor,
+        businessProblem: form.purpose,
+        hostingModel: form.hostingModel,
+        signIn: form.authModel,
+        integrations: form.integrations,
+        expectedUsers: form.expectedUsers,
+        classification: implied ?? form.dataClassification,
+        intake: toServer(intake),
+        stillMissing: gaps,
+      })} />
     </>
   );
 }

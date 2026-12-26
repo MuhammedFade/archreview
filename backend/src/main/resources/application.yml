@@ -36,6 +36,14 @@ app:
     ttl: ${JWT_TTL:8h}
   cors:
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  # Optional request assistant. Off unless ASSISTANT_API_KEY is set. Defaults use Groq's free plan;
+  # any OpenAI-compatible chat API works. See docs/DEPLOYMENT.md, "Request assistant".
+  assistant:
+    api-key: ${ASSISTANT_API_KEY:}
+    base-url: ${ASSISTANT_BASE_URL:https://api.groq.com/openai/v1}
+    model: ${ASSISTANT_MODEL:openai/gpt-oss-20b}
+    reasoning-effort: ${ASSISTANT_REASONING_EFFORT:low}
+    daily-limit-per-user: ${ASSISTANT_DAILY_LIMIT_PER_USER:20}
 
 management:
   endpoints:
