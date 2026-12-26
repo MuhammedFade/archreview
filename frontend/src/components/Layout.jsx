@@ -35,6 +35,7 @@ export default function Layout() {
           <Item to="/" end>Dashboard</Item>
           <Item to="/requests">Requests</Item>
           <Item to="/requests/new">New request</Item>
+          <Item to="/solutions">Approved solutions</Item>
           {isAdmin && (
             <>
               <p className="hidden px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-400 lg:block">

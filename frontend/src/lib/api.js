@@ -89,6 +89,9 @@ export const api = {
   assign: (id, reviewerId) => request(`/api/requests/${id}/assign`, { method: 'POST', body: { reviewerId } }),
   comment: (id, body) => request(`/api/requests/${id}/comments`, { method: 'POST', body: { body } }),
 
+  listSolutions: (params) => request(`/api/solutions${query(params)}`),
+  getSolution: (id) => request(`/api/solutions/${id}`),
+
   reviewSheet: (id) => request(`/api/requests/${id}/review`),
   recordFinding: (id, itemId, result, comment) =>
     request(`/api/requests/${id}/review/findings/${itemId}`, { method: 'PUT', body: { result, comment } }),

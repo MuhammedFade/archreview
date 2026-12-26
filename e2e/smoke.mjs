@@ -109,6 +109,16 @@ await alex.getByLabel('Business problem').fill('Product designers want to share 
 await alex.waitForTimeout(400);
 await alex.screenshot({ path: `${OUT}/07-new-request.png` });
 
+// Approved solutions: any submitter can see what has passed review, but not other people's requests
+const taylor = await signIn('taylor@example.com');
+await taylor.goto(`${BASE}/solutions`);
+await taylor.getByRole('link', { name: 'Payroll self-service portal' }).waitFor();
+await taylor.waitForTimeout(400);
+await taylor.screenshot({ path: `${OUT}/09-approved-solutions.png` });
+await taylor.getByRole('link', { name: 'Payroll self-service portal' }).click();
+await taylor.getByText('Conditions of approval').waitFor();
+console.log('approved solutions ok');
+
 // Admin checklist
 const admin = await signIn('admin@example.com');
 await admin.goto(`${BASE}/admin/checklist`);
