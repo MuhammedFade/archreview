@@ -86,3 +86,42 @@ describe('RequestDetail', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Request not found');
   });
 });
+
+describe('RequestDetail intake', () => {
+  it('lays out the intake and flags risky answers for reviewers', async () => {
+    api.getRequest.mockResolvedValue(detail({
+      intake: {
+        requirements: 'Quarterly surveys', requirementsFit: 'Has CSV export', applicationType: 'SAAS_PLATFORM',
+        hostingLocation: 'Vendor cloud, EU', maintainedBy: 'BUSINESS_TEAM', technicalSummary: 'SaaS',
+        userTypes: ['INTERNAL', 'CUSTOMER'], accessMethods: ['WEB_BROWSER'], dataTypes: ['CONFIDENTIAL'],
+        productType: 'SAAS_SUBSCRIPTION', usesAi: true,
+        ai: { model: 'Vendor sentiment model', modelTypes: ['EMBEDDED_VENDOR_FEATURE'], dataUse: 'TRAINING_OR_FINE_TUNING', sensitiveDataShared: false },
+        connections: [{ source: 'CRM', destination: 'PulseDesk', protocol: 'HTTPS', port: '443', data: 'Contacts' }],
+        storesData: true, storage: { storageTypes: ['STRUCTURED_DATABASE'], encryptionLevels: ['DISK_OR_VOLUME'], keyManagement: 'VENDOR_MANAGED' },
+        transit: { minimumTls: 'TLS_1_2' },
+      },
+    }));
+    open();
+    expect(await screen.findByText('Has CSV export')).toBeInTheDocument();
+    expect(screen.getByText('Vendor cloud, EU')).toBeInTheDocument();
+    expect(screen.getByText('Customers')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '443' })).toBeInTheDocument();
+    expect(screen.getByTestId('review-flags')).toHaveTextContent('train or fine-tune');
+  });
+
+  it('explains when a request predates the intake', async () => {
+    api.getRequest.mockResolvedValue(detail());
+    open();
+    expect(await screen.findByText(/submitted before the full review intake existed/)).toBeInTheDocument();
+  });
+
+  it("tells the submitter what's left before they can submit", async () => {
+    api.getRequest.mockResolvedValue(detail({
+      status: 'DRAFT', allowedActions: ['SUBMIT'], intake: {},
+      intakeMissing: ['AI: say whether the solution uses AI.'],
+      permissions: { canEdit: true, canDelete: true, canAssess: false, canAssign: false, canAttach: true },
+    }));
+    open();
+    expect(await screen.findByTestId('intake-missing')).toHaveTextContent('AI: say whether the solution uses AI.');
+  });
+});

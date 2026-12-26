@@ -3,6 +3,7 @@ package com.archreview.request;
 import com.archreview.review.RiskLevel;
 import com.archreview.user.AppUser;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -16,6 +17,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import org.hibernate.annotations.ColumnTransformer;
 import java.util.Objects;
 
 @Entity
@@ -51,6 +53,12 @@ public class ReviewRequest {
 
     @Column(name = "expected_users")
     private Integer expectedUsers;
+
+    /** The expanded review intake. Null on requests created before it existed. */
+    @Convert(converter = IntakeJsonConverter.class)
+    @ColumnTransformer(write = "?::jsonb")
+    @Column(columnDefinition = "jsonb")
+    private Intake intake;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -127,6 +135,8 @@ public class ReviewRequest {
     public void setIntegrations(String integrations) { this.integrations = integrations; }
     public Integer getExpectedUsers() { return expectedUsers; }
     public void setExpectedUsers(Integer expectedUsers) { this.expectedUsers = expectedUsers; }
+    public Intake getIntake() { return intake; }
+    public void setIntake(Intake intake) { this.intake = intake; }
     public RequestStatus getStatus() { return status; }
     public void setStatus(RequestStatus status) { this.status = status; }
     public AppUser getSubmitter() { return submitter; }

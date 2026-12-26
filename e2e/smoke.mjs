@@ -105,7 +105,7 @@ console.log('approved from the UI after', n, 'findings');
 await alex.goto(`${BASE}/requests/new`);
 await alex.getByLabel('What are you adopting?').fill('Design collaboration tool');
 await alex.getByLabel('Vendor or product').fill('Sketchpad Cloud');
-await alex.getByLabel('Business purpose').fill('Product designers want to share mockups and collect feedback from engineers.');
+await alex.getByLabel('Business problem').fill('Product designers want to share mockups and collect feedback from engineers.');
 await alex.waitForTimeout(400);
 await alex.screenshot({ path: `${OUT}/07-new-request.png` });
 

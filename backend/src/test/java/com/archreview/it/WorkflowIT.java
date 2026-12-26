@@ -140,7 +140,7 @@ class WorkflowIT extends IntegrationTest {
         send(put("/api/requests/" + id), alex, form).andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("New title"))
                 .andExpect(jsonPath("$.version").value(1))
-                .andExpect(jsonPath("$.history[1].detail").value("Changed title, purpose, data classification"));
+                .andExpect(jsonPath("$.history[1].detail").value("Changed title, purpose, data classification, review intake"));
 
         // Someone editing from the old copy gets a conflict instead of overwriting.
         form.put("title", "Stale edit");

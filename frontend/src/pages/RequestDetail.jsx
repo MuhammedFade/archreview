@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { RiskBadge, StatusBadge } from '../components/Badges';
+import IntakeView from '../components/IntakeView';
 import ReviewPanel from '../components/ReviewPanel';
 import { ErrorNotice, Modal, Spinner, Toast } from '../components/ui';
 import { api, saveBlob } from '../lib/api';
@@ -100,7 +101,10 @@ function Attachments({ request, onChanged, setError }) {
         )}
       </div>
       {request.attachments.length === 0 ? (
-        <p className="text-sm text-slate-500">No files yet. Architecture diagrams and security reports help reviewers most.</p>
+        <p className="text-sm text-slate-500">
+          No files yet. Attach the architecture diagram showing every component, how they connect, and the protocol and
+          port on each connection. Security reports help reviewers too.
+        </p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {request.attachments.map((a) => (
@@ -371,24 +375,44 @@ export default function RequestDetail() {
 
       {tab === 'overview' && (
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <section className="card space-y-5 p-5">
-            <div>
-              <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Business purpose</h2>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.purpose}</p>
-            </div>
-            <dl className="grid gap-5 sm:grid-cols-3">
-              <Fact label="Data">{CLASSIFICATION_LABELS[request.dataClassification]}</Fact>
-              <Fact label="Hosting">{HOSTING_LABELS[request.hostingModel]}</Fact>
-              <Fact label="Sign-in">{AUTH_LABELS[request.authModel]}</Fact>
-              <Fact label="Expected users">{request.expectedUsers?.toLocaleString()}</Fact>
-              <Fact label="Created">{formatDate(request.createdAt)}</Fact>
-              <Fact label="Submitted">{formatDate(request.submittedAt)}</Fact>
-            </dl>
-            <div>
-              <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Integrations</h2>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.integrations || '—'}</p>
-            </div>
-          </section>
+          <div className="min-w-0 space-y-6">
+            {request.permissions.canEdit && request.intakeMissing.length > 0 && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" data-testid="intake-missing">
+                <p className="font-semibold">Before you can submit</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {request.intakeMissing.map((m) => <li key={m}>{m}</li>)}
+                </ul>
+                <Link className="mt-2 inline-block font-medium text-sky-800 underline" to={`/requests/${request.id}/edit`}>
+                  Continue the form
+                </Link>
+              </div>
+            )}
+            <section className="card space-y-5 p-5">
+              <div>
+                <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Business problem</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.purpose}</p>
+              </div>
+              <dl className="grid gap-5 sm:grid-cols-3">
+                <Fact label="Data">{CLASSIFICATION_LABELS[request.dataClassification]}</Fact>
+                <Fact label="Hosting">{HOSTING_LABELS[request.hostingModel]}</Fact>
+                <Fact label="Sign-in">{AUTH_LABELS[request.authModel]}</Fact>
+                <Fact label="Expected users">{request.expectedUsers?.toLocaleString()}</Fact>
+                <Fact label="Created">{formatDate(request.createdAt)}</Fact>
+                <Fact label="Submitted">{formatDate(request.submittedAt)}</Fact>
+              </dl>
+              <div>
+                <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Integrations</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.integrations || '—'}</p>
+              </div>
+            </section>
+            {request.intake ? (
+              <IntakeView intake={request.intake} />
+            ) : (
+              <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                This request was submitted before the full review intake existed, so it only has the details above.
+              </p>
+            )}
+          </div>
           <Attachments request={request} onChanged={load} setError={setError} />
         </div>
       )}
