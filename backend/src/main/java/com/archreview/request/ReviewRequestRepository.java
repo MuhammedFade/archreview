@@ -59,4 +59,7 @@ public interface ReviewRequestRepository extends JpaRepository<ReviewRequest, Lo
     long countByReviewerIdAndStatus(Long reviewerId, RequestStatus status);
 
     long countByStatus(RequestStatus status);
+
+    @EntityGraph(attributePaths = {"submitter", "reviewer"})
+    List<ReviewRequest> findByStatus(RequestStatus status);
 }

@@ -11,6 +11,8 @@ import Register from './pages/Register';
 import RequestDetail from './pages/RequestDetail';
 import RequestForm from './pages/RequestForm';
 import RequestList from './pages/RequestList';
+import SolutionDetail from './pages/SolutionDetail';
+import Solutions from './pages/Solutions';
 
 function RequireAuth({ children, admin = false }) {
   const { user, loading, isAdmin } = useAuth();
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="requests/new" element={<RequestForm />} />
         <Route path="requests/:id" element={<RequestDetail />} />
         <Route path="requests/:id/edit" element={<RequestForm />} />
+        <Route path="solutions" element={<Solutions />} />
+        <Route path="solutions/:id" element={<SolutionDetail />} />
         <Route path="admin/checklist" element={<RequireAuth admin><ChecklistAdmin /></RequireAuth>} />
         <Route path="admin/users" element={<RequireAuth admin><UsersAdmin /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />

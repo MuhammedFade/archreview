@@ -91,7 +91,10 @@ export default function RequestList() {
     <>
       <PageHeader
         title="Requests"
-        subtitle={isStaff ? 'All review requests' : 'Requests you have submitted'}
+        subtitle={isStaff ? 'All review requests' : (
+          <>Requests you have submitted. Other people's requests stay private; see what's already approved in{' '}
+            <Link className="text-indigo-600 hover:underline" to="/solutions">Approved solutions</Link>.</>
+        )}
         actions={<Link className="btn-primary" to="/requests/new">New request</Link>}
       />
 

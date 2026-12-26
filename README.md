@@ -24,6 +24,9 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
   section with tips on what a good diagram shows; a data-flow table of connections with protocols and
   ports; and encryption at rest and in transit. Drafts save at any point, and the server refuses to
   submit until every required answer is in, listing what's missing.
+- **Approved solutions catalog** that everyone can browse and filter by product type, data and AI use,
+  with each solution's problem, requirements, technical summary and conditions of approval. Requesters
+  still see only their own requests; the catalog leaves out findings, comments, files and network details.
 - **Review flags** that point reviewers at risky answers, such as AI training on company data, sensitive
   data reachable from the internet, unencrypted storage or TLS older than 1.2.
 - **A configurable checklist** of 21 starter questions across security, authentication, APIs, data,
@@ -39,7 +42,7 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
 - **Audit trail** of every change, decision, finding, comment and file.
 - **Live updates** over WebSockets: when someone changes a request you're looking at, the page refreshes
   and tells you who did it.
-- **Role-based access** with JWT: submitters see only their own requests; reviewers see everything;
+- **Role-based access** with JWT: submitters see only their own requests (plus the approved catalog); reviewers see everything;
   admins also manage the checklist and people.
 - **Dashboard** with open work, average time to decision, risk distribution and the most common gap areas.
 - **Search, filter and sort** by text, status, risk and assignment, with filters kept in the URL.
