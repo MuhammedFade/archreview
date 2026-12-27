@@ -99,7 +99,7 @@ class ChecklistAndAttachmentIT extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
-                .andExpect(content().bytes("diagram".getBytes()));
+                .andExpect(content().bytes(sampleBytes("Network Diagram.PNG")));
         mvc.perform(get("/api/requests/" + id + "/attachments/" + fileId).header("Authorization", "Bearer " + taylor))
                 .andExpect(status().isNotFound());
 

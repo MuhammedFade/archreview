@@ -18,7 +18,28 @@ class AttachmentRulesTest {
     @Test
     void contentTypeComesFromTheExtensionNotTheClient() {
         assertThat(AttachmentService.contentTypeFor("Diagram.PNG")).isEqualTo("image/png");
-        assertThat(AttachmentService.contentTypeFor("arch.vsdx")).isEqualTo("application/vnd.ms-visio.drawing");
+        assertThat(AttachmentService.contentTypeFor("arch.jpeg")).isEqualTo("image/jpeg");
+        assertThat(AttachmentService.contentTypeFor("arch.pdf")).isEqualTo("application/pdf");
+    }
+
+    @Test
+    void onlyPdfPngAndJpgDiagramsAreAccepted() {
+        for (String name : new String[] {"arch.vsdx", "notes.txt", "spec.docx", "deck.pptx", "sheet.xlsx", "readme.md"}) {
+            assertThatThrownBy(() -> AttachmentService.contentTypeFor(name))
+                    .isInstanceOf(BadRequestException.class)
+                    .hasMessage("Attach the diagram as a PDF, PNG or JPG file.");
+        }
+    }
+
+    @Test
+    void theContentHasToMatchTheExtension() {
+        AttachmentService.checkContent("a.pdf", "application/pdf", "%PDF-1.7 rest".getBytes());
+        AttachmentService.checkContent("a.png", "image/png", new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'});
+        AttachmentService.checkContent("a.jpg", "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0});
+        assertThatThrownBy(() -> AttachmentService.checkContent("renamed.pdf", "application/pdf", "PK\u0003\u0004word".getBytes()))
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("isn't a real PDF, PNG or JPG");
+        assertThatThrownBy(() -> AttachmentService.checkContent("tiny.png", "image/png", new byte[] {(byte) 0x89}))
+                .isInstanceOf(BadRequestException.class);
     }
 
     @Test

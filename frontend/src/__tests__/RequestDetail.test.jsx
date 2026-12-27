@@ -9,7 +9,7 @@ vi.mock('../lib/api', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    api: { getRequest: vi.fn(), reviewSheet: vi.fn(), transition: vi.fn(), reviewers: vi.fn().mockResolvedValue([]) },
+    api: { getRequest: vi.fn(), reviewSheet: vi.fn(), transition: vi.fn(), reviewers: vi.fn().mockResolvedValue([]), uploadAttachment: vi.fn() },
   };
 });
 vi.mock('../lib/auth', () => ({ useAuth: () => ({ user: { id: 3, displayName: 'Jordan Lee' }, isAdmin: false }) }));
@@ -123,5 +123,28 @@ describe('RequestDetail intake', () => {
     }));
     open();
     expect(await screen.findByTestId('intake-missing')).toHaveTextContent('AI: say whether the solution uses AI.');
+  });
+});
+
+describe('RequestDetail diagrams', () => {
+  it('refuses a file that is not a PDF, PNG or JPG before uploading it', async () => {
+    api.getRequest.mockResolvedValue(detail());
+    open();
+    const input = await screen.findByLabelText('Upload file');
+    expect(input).toHaveAttribute('accept', expect.stringContaining('.pdf'));
+    expect(input.getAttribute('accept')).not.toContain('.docx');
+    const user = userEvent.setup({ applyAccept: false });
+    await user.upload(input, new File(['x'], 'architecture.vsdx', { type: 'application/octet-stream' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('architecture.vsdx can\'t be attached. Attach the diagram as a PDF, PNG or JPG file.');
+    expect(api.uploadAttachment).not.toHaveBeenCalled();
+  });
+
+  it('uploads a PNG diagram', async () => {
+    api.getRequest.mockResolvedValue(detail());
+    api.uploadAttachment.mockResolvedValue({});
+    open();
+    const input = await screen.findByLabelText('Upload file');
+    await userEvent.upload(input, new File(['png'], 'data-flow.png', { type: 'image/png' }));
+    expect(api.uploadAttachment).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'data-flow.png' }));
   });
 });

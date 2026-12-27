@@ -21,7 +21,8 @@ It runs on free hosting, so the first visit after a quiet spell takes about a mi
   solution meets them, assumptions, application type, where it's hosted and who maintains it, and a
   technical summary. Multi-select tags for user types, access, data types and product type; AI questions
   (model, training versus processing only, sensitive data) that appear only when AI is used; a diagram
-  section with tips on what a good diagram shows; a data-flow table of connections with protocols and
+  section with tips on what a good diagram shows (diagrams upload as PDF, PNG or JPG only, and the server
+  checks the file really is one); a data-flow table of connections with protocols and
   ports; and encryption at rest and in transit. Drafts save at any point, and the server refuses to
   submit until every required answer is in, listing what's missing.
 - **Approved solutions catalog** that everyone can browse and filter by product type, data and AI use,

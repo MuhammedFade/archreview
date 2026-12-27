@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { RiskBadge, StatusBadge } from '../components/Badges';
 import IntakeView from '../components/IntakeView';
+import { DIAGRAM_ACCEPT, isAllowedDiagram } from '../lib/intake';
 import ReviewPanel from '../components/ReviewPanel';
 import { ErrorNotice, Modal, Spinner, Toast } from '../components/ui';
 import { api, saveBlob } from '../lib/api';
@@ -71,6 +72,10 @@ function Attachments({ request, onChanged, setError }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isAllowedDiagram(file.name)) {
+      setError({ message: `${file.name} can't be attached. Attach the diagram as a PDF, PNG or JPG file.` });
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       setError({ message: 'Files can be at most 10 MB.' });
       return;
@@ -89,13 +94,16 @@ function Attachments({ request, onChanged, setError }) {
   return (
     <section className="card p-5">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">Diagrams and documents</h2>
+        <div>
+          <h2 className="font-semibold">Architecture diagrams</h2>
+          <p className="text-xs text-slate-500">PDF, PNG or JPG, up to 10 MB</p>
+        </div>
         {request.permissions.canAttach && (
           <>
             <input ref={input} type="file" className="hidden" aria-label="Upload file" onChange={upload}
-              accept=".pdf,.png,.jpg,.jpeg,.txt,.md,.docx,.xlsx,.pptx,.vsdx" />
+              accept={DIAGRAM_ACCEPT} />
             <button type="button" className="btn-secondary !py-1.5 text-xs" disabled={busy} onClick={() => input.current.click()}>
-              {busy ? 'Uploading…' : 'Add file'}
+              {busy ? 'Uploading…' : 'Add diagram'}
             </button>
           </>
         )}
@@ -103,7 +111,7 @@ function Attachments({ request, onChanged, setError }) {
       {request.attachments.length === 0 ? (
         <p className="text-sm text-slate-500">
           No files yet. Attach the architecture diagram showing every component, how they connect, and the protocol and
-          port on each connection. Security reports help reviewers too.
+          port on each connection, as a PDF, PNG or JPG.
         </p>
       ) : (
         <ul className="divide-y divide-slate-100">

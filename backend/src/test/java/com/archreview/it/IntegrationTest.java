@@ -124,8 +124,20 @@ public abstract class IntegrationTest {
 
     protected ResultActions attach(String token, long requestId, String filename) throws Exception {
         return mvc.perform(multipart("/api/requests/" + requestId + "/attachments")
-                .file(new MockMultipartFile("file", filename, "application/octet-stream", "diagram".getBytes()))
+                .file(new MockMultipartFile("file", filename, "application/octet-stream", sampleBytes(filename)))
                 .header("Authorization", "Bearer " + token));
+    }
+
+    /** File content whose first bytes match the extension, as a real PDF, PNG or JPG would. */
+    protected static byte[] sampleBytes(String filename) {
+        String lower = filename.toLowerCase();
+        if (lower.endsWith(".png")) {
+            return new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0};
+        }
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+            return new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0};
+        }
+        return "%PDF-1.4 diagram".getBytes();
     }
 
     /** Ids of the active checklist items, with the critical ones flagged. */

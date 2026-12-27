@@ -125,6 +125,13 @@ export const TLS_LABELS = {
   UNKNOWN: 'Not known yet',
 };
 
+/** Diagrams can only be PDF, PNG or JPG; the server checks the file's content too. */
+export const DIAGRAM_ACCEPT = '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
+
+export function isAllowedDiagram(name) {
+  return /\.(pdf|png|jpe?g)$/i.test(name ?? '');
+}
+
 export const DIAGRAM_TIPS = [
   'Draw the boundary of what is in scope, and label anything outside it (identity provider, other systems, the internet).',
   'Show every component: users, apps, APIs, databases, storage, queues and third-party services.',
@@ -132,7 +139,7 @@ export const DIAGRAM_TIPS = [
   'Label each connection with the protocol and port, for example HTTPS 443, SFTP 22 or PostgreSQL 5432 over TLS.',
   'Mark trust zones: the internet, the vendor, our cloud, the corporate network.',
   'Show where sensitive data is stored and where it leaves our control.',
-  'Add the date and a version, and export it as PDF or PNG so reviewers can open it anywhere.',
+  'Add the date and a version, and export it as a PDF, PNG or JPG. Other file types can\'t be attached.',
 ];
 
 export const EMPTY_INTAKE = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_INTAKE, fromServer, impliedClassification, reviewFlags, sectionGaps, toServer } from '../lib/intake';
+import { EMPTY_INTAKE, fromServer, impliedClassification, isAllowedDiagram, reviewFlags, sectionGaps, toServer } from '../lib/intake';
 
 describe('intake helpers', () => {
   it('picks the most sensitive classification the data types imply', () => {
@@ -61,5 +61,10 @@ describe('intake helpers', () => {
     });
     expect(flags).toHaveLength(6);
     expect(reviewFlags({ ...EMPTY_INTAKE, usesAi: false, transit: { minimumTls: 'TLS_1_3' } })).toEqual([]);
+  });
+
+  it('accepts only PDF, PNG and JPG diagrams', () => {
+    ['a.pdf', 'b.PNG', 'c.jpg', 'd.jpeg'].forEach((n) => expect(isAllowedDiagram(n)).toBe(true));
+    ['a.docx', 'b.vsdx', 'c.svg', 'd.pdf.exe', 'noext', ''].forEach((n) => expect(isAllowedDiagram(n)).toBe(false));
   });
 });

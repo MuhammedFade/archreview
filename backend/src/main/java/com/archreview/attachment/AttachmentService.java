@@ -19,18 +19,22 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class AttachmentService {
-    /** Allowed by extension; the stored content type comes from this map, never from the client. */
+    /**
+     * Diagrams can be PDF, PNG or JPG only. The stored content type comes from this map, never
+     * from the client, and the file's first bytes have to match it.
+     */
     static final Map<String, String> ALLOWED_TYPES = Map.of(
             "pdf", "application/pdf",
             "png", "image/png",
             "jpg", "image/jpeg",
-            "jpeg", "image/jpeg",
-            "txt", "text/plain",
-            "md", "text/markdown",
-            "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            "vsdx", "application/vnd.ms-visio.drawing");
+            "jpeg", "image/jpeg");
+
+    static final String ALLOWED_MESSAGE = "Attach the diagram as a PDF, PNG or JPG file.";
+
+    private static final Map<String, byte[]> SIGNATURES = Map.of(
+            "application/pdf", "%PDF-".getBytes(java.nio.charset.StandardCharsets.US_ASCII),
+            "image/png", new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'},
+            "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
 
     private final AttachmentRepository attachments;
     private final RequestAccess access;
@@ -69,6 +73,7 @@ public class AttachmentService {
         }
         String name = cleanName(originalName);
         String type = contentTypeFor(name);
+        checkContent(name, type, data);
         Attachment a = attachments.save(new Attachment(r, name, type, data, actor));
         audit.record(r, actor, AuditAction.ATTACHMENT_ADDED, name);
         events.changed(r, actor, "ATTACHMENT_ADDED");
@@ -117,8 +122,18 @@ public class AttachmentService {
         String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
         String type = ALLOWED_TYPES.get(ext);
         if (type == null) {
-            throw new BadRequestException("Upload a PDF, image, text or Office file.");
+            throw new BadRequestException(ALLOWED_MESSAGE);
         }
         return type;
+    }
+
+    /** Refuses a file whose content isn't what its name says, such as a Word file renamed to .pdf. */
+    static void checkContent(String name, String type, byte[] data) {
+        byte[] signature = SIGNATURES.get(type);
+        if (data.length < signature.length
+                || !java.util.Arrays.equals(data, 0, signature.length, signature, 0, signature.length)) {
+            throw new BadRequestException(name + " isn't a real PDF, PNG or JPG file. Export the diagram in one "
+                    + "of those formats and attach it again.");
+        }
     }
 }
