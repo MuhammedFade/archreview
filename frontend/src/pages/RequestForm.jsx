@@ -252,7 +252,7 @@ export default function RequestForm() {
             <Chips label="Types of data" required options={DATA_TYPE_LABELS} value={intake.dataTypes}
               onChange={(v) => setIntake('dataTypes', v)}
               hint={implied
-                ? `This makes the request ${CLASSIFICATION_LABELS[implied]}.${['CONFIDENTIAL', 'RESTRICTED'].includes(implied) ? ' A diagram or security document is needed to submit.' : ''}`
+                ? `This makes the request ${CLASSIFICATION_LABELS[implied]}.${['CONFIDENTIAL', 'RESTRICTED'].includes(implied) ? ' An architecture diagram is needed to submit.' : ''}`
                 : form.dataClassification
                   ? `Currently classified ${CLASSIFICATION_LABELS[form.dataClassification]}. Pick data types to set it here.`
                   : 'The most sensitive type picked sets the data classification.'} />
@@ -295,7 +295,7 @@ export default function RequestForm() {
           <Section id="diagram" title="Architecture diagram"
             intro={editing
               ? `${attachmentCount} file${attachmentCount === 1 ? '' : 's'} attached. Add or remove files on the request page.`
-              : 'Save the draft, then attach the diagram on the request page.'}>
+              : 'Save the draft, then attach the diagram on the request page as a PDF, PNG or JPG.'}>
             <div className="rounded-lg bg-slate-50 p-4">
               <p className="text-sm font-medium text-slate-700">What a good diagram shows</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">

@@ -143,7 +143,7 @@ public class RequestService {
                 }
                 if (NEEDS_DOCUMENT.contains(r.getDataClassification()) && attachments.countByRequestId(r.getId()) == 0) {
                     throw new ConflictException("Requests that handle confidential or restricted data need an "
-                            + "architecture diagram or security document attached before they can be submitted.");
+                            + "architecture diagram (PDF, PNG or JPG) attached before they can be submitted.");
                 }
                 if (r.getSubmittedAt() == null) {
                     r.setSubmittedAt(now);

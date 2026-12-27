@@ -138,7 +138,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                 "Track feature usage in our customer-facing app to guide the roadmap.",
                 DataClassification.CONFIDENTIAL, HostingModel.SAAS, AuthModel.SSO_SAML,
                 "JavaScript snippet in the web app, data warehouse export", 60);
-        attach(analytics, alex, "northbeam-dpa-summary.txt");
+        attach(analytics, alex, "northbeam-data-flow.pdf");
         submit(analytics, alex);
         start(analytics, jordan);
         backdate(analytics.id(), 2, 1, null);
@@ -199,8 +199,23 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     private void attach(Detail r, AppUser by, String filename) {
-        String body = "Placeholder document for the ArchReview demo: " + filename;
-        attachments.upload(r.id(), filename, body.getBytes(StandardCharsets.UTF_8), by);
+        attachments.upload(r.id(), filename, placeholder(filename), by);
+    }
+
+    /** A tiny file of the right type for the demo: a one-page PDF, or a 1x1 PNG. */
+    static byte[] placeholder(String filename) {
+        if (filename.endsWith(".png")) {
+            return java.util.Base64.getDecoder().decode(
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==");
+        }
+        String text = "Placeholder diagram for the ArchReview demo: " + filename;
+        String pdf = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+                + "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+                + "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R"
+                + "/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n"
+                + "4 0 obj<</Length " + (text.length() + 40) + ">>stream\nBT /F1 14 Tf 72 720 Td (" + text
+                + ") Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+        return pdf.getBytes(StandardCharsets.US_ASCII);
     }
 
     private void submit(Detail r, AppUser by) {
