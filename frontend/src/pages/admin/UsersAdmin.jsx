@@ -19,15 +19,15 @@ export default function UsersAdmin() {
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
       {!users ? <Spinner /> : (
         <div className="card overflow-hidden">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-stone-200 text-sm">
+            <thead className="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
               <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Role</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 font-medium">{u.displayName}</td>
-                  <td className="px-4 py-3 text-slate-600">{u.email}</td>
+                  <td className="px-4 py-3 text-stone-600">{u.email}</td>
                   <td className="px-4 py-3">
                     <select className="input w-auto !py-1 text-sm" aria-label={`Role for ${u.displayName}`} value={u.role}
                       disabled={u.id === me.id}

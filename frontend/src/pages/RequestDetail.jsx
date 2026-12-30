@@ -34,8 +34,8 @@ const ACTIONS = {
 function Fact({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</dt>
-      <dd className="mt-1 text-sm text-slate-800">{children || '—'}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wide text-stone-400">{label}</dt>
+      <dd className="mt-1 text-sm text-stone-800">{children || '—'}</dd>
     </div>
   );
 }
@@ -96,7 +96,7 @@ function Attachments({ request, onChanged, setError }) {
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h2 className="font-semibold">Architecture diagrams</h2>
-          <p className="text-xs text-slate-500">PDF, PNG or JPG, up to 10 MB</p>
+          <p className="text-xs text-stone-500">PDF, PNG or JPG, up to 10 MB</p>
         </div>
         {request.permissions.canAttach && (
           <>
@@ -109,19 +109,19 @@ function Attachments({ request, onChanged, setError }) {
         )}
       </div>
       {request.attachments.length === 0 ? (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-stone-500">
           No files yet. Attach the architecture diagram showing every component, how they connect, and the protocol and
           port on each connection, as a PDF, PNG or JPG.
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-stone-100">
           {request.attachments.map((a) => (
             <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <button type="button" className="truncate text-left text-indigo-700 hover:underline"
+              <button type="button" className="truncate text-left text-brand-700 hover:underline"
                 onClick={async () => saveBlob(await api.downloadAttachment(request.id, a.id), a.filename)}>
                 {a.filename}
               </button>
-              <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
+              <span className="flex shrink-0 items-center gap-3 text-xs text-stone-500">
                 {formatBytes(a.sizeBytes)} · {a.uploadedBy}
                 {!['APPROVED', 'REJECTED'].includes(request.status) && (a.uploadedBy === user.displayName || isAdmin) && (
                   <button type="button" className="text-rose-600 hover:underline"
@@ -152,19 +152,19 @@ function Discussion({ request, onChanged }) {
   return (
     <section className="card p-5">
       <h2 className="mb-4 font-semibold">Discussion</h2>
-      {request.comments.length === 0 && <p className="mb-4 text-sm text-slate-500">No comments yet.</p>}
+      {request.comments.length === 0 && <p className="mb-4 text-sm text-stone-500">No comments yet.</p>}
       <ul className="space-y-4">
         {request.comments.map((c) => (
           <li key={c.id} className="flex gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
               {c.author.displayName.split(' ').map((p) => p[0]).join('').slice(0, 2)}
             </span>
             <div>
               <p className="text-sm">
                 <span className="font-medium">{c.author.displayName}</span>
-                <span className="ml-2 text-xs text-slate-400">{timeAgo(c.createdAt)}</span>
+                <span className="ml-2 text-xs text-stone-400">{timeAgo(c.createdAt)}</span>
               </p>
-              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-700">{c.body}</p>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-stone-700">{c.body}</p>
             </div>
           </li>
         ))}
@@ -201,16 +201,16 @@ function History({ history }) {
   return (
     <section className="card p-5">
       <h2 className="mb-4 font-semibold">History</h2>
-      <ol className="relative space-y-4 border-l border-slate-200 pl-5">
+      <ol className="relative space-y-4 border-l border-stone-200 pl-5">
         {[...history].reverse().map((e) => (
           <li key={e.id} className="text-sm">
-            <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-indigo-400" />
+            <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-brand-400" />
             <p>
               <span className="font-medium">{e.actor.displayName}</span>{' '}
-              <span className="text-slate-600">{AUDIT_LABELS[e.action] ?? e.action}</span>
+              <span className="text-stone-600">{AUDIT_LABELS[e.action] ?? e.action}</span>
             </p>
-            {e.detail && <p className="mt-0.5 text-slate-500">{e.detail}</p>}
-            <p className="text-xs text-slate-400">{formatDateTime(e.at)}</p>
+            {e.detail && <p className="mt-0.5 text-stone-500">{e.detail}</p>}
+            <p className="text-xs text-stone-400">{formatDateTime(e.at)}</p>
           </li>
         ))}
       </ol>
@@ -283,7 +283,7 @@ export default function RequestDetail() {
     return (
       <div className="space-y-4">
         <ErrorNotice error={loadError} />
-        <Link className="text-sm text-indigo-600 hover:underline" to="/requests">Back to requests</Link>
+        <Link className="text-sm text-brand-600 hover:underline" to="/requests">Back to requests</Link>
       </div>
     );
   }
@@ -314,7 +314,7 @@ export default function RequestDetail() {
 
   return (
     <>
-      <Link to="/requests" className="text-sm text-slate-500 hover:text-slate-700">← All requests</Link>
+      <Link to="/requests" className="text-sm text-stone-500 hover:text-stone-700">← All requests</Link>
       <div className="mb-6 mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -322,7 +322,7 @@ export default function RequestDetail() {
             <StatusBadge status={request.status} />
             <RiskBadge level={request.riskLevel} score={request.riskScore} />
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-stone-500">
             {request.vendor} · submitted by {request.submitter.displayName}
             {request.reviewer && <> · reviewer {request.reviewer.displayName}</>}
           </p>
@@ -358,7 +358,7 @@ export default function RequestDetail() {
       <div className="mb-4"><ErrorNotice error={error} onDismiss={() => setError(null)} /></div>
 
       {request.decisionNote && (
-        <div className={`mb-6 rounded-xl border p-4 text-sm ${
+        <div className={`mb-6 rounded-md border p-4 text-sm ${
           request.status === 'REJECTED' ? 'border-rose-200 bg-rose-50 text-rose-900'
             : request.status === 'APPROVED' ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
               : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
@@ -370,11 +370,11 @@ export default function RequestDetail() {
         </div>
       )}
 
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist">
+      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-stone-200" role="tablist">
         {tabs.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
             className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition ${
-              tab === key ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+              tab === key ? 'border-brand-600 text-brand-700' : 'border-transparent text-stone-500 hover:text-stone-800'
             }`}>
             {label}
           </button>
@@ -385,7 +385,7 @@ export default function RequestDetail() {
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-6">
             {request.permissions.canEdit && request.intakeMissing.length > 0 && (
-              <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" data-testid="intake-missing">
+              <div className="rounded-md border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" data-testid="intake-missing">
                 <p className="font-semibold">Before you can submit</p>
                 <ul className="mt-1 list-disc pl-5">
                   {request.intakeMissing.map((m) => <li key={m}>{m}</li>)}
@@ -397,8 +397,8 @@ export default function RequestDetail() {
             )}
             <section className="card space-y-5 p-5">
               <div>
-                <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Business problem</h2>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.purpose}</p>
+                <h2 className="text-xs font-medium uppercase tracking-wide text-stone-400">Business problem</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">{request.purpose}</p>
               </div>
               <dl className="grid gap-5 sm:grid-cols-3">
                 <Fact label="Data">{CLASSIFICATION_LABELS[request.dataClassification]}</Fact>
@@ -409,14 +409,14 @@ export default function RequestDetail() {
                 <Fact label="Submitted">{formatDate(request.submittedAt)}</Fact>
               </dl>
               <div>
-                <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">Integrations</h2>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{request.integrations || '—'}</p>
+                <h2 className="text-xs font-medium uppercase tracking-wide text-stone-400">Integrations</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">{request.integrations || '—'}</p>
               </div>
             </section>
             {request.intake ? (
               <IntakeView intake={request.intake} />
             ) : (
-              <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+              <p className="rounded-md border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
                 This request was submitted before the full review intake existed, so it only has the details above.
               </p>
             )}

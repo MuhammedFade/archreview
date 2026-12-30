@@ -8,9 +8,9 @@ export const STATUS_LABELS = {
 };
 
 export const STATUS_STYLES = {
-  DRAFT: 'bg-slate-100 text-slate-700 ring-slate-500/20',
+  DRAFT: 'bg-stone-100 text-stone-700 ring-stone-500/20',
   SUBMITTED: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-  IN_REVIEW: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
+  IN_REVIEW: 'bg-brand-50 text-brand-700 ring-brand-600/20',
   CHANGES_REQUESTED: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   APPROVED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   REJECTED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
@@ -25,7 +25,7 @@ export const RISK_STYLES = {
   CRITICAL: 'bg-rose-50 text-rose-700 ring-rose-600/20',
 };
 
-export const RISK_BAR = { LOW: 'bg-emerald-500', MEDIUM: 'bg-amber-400', HIGH: 'bg-orange-500', CRITICAL: 'bg-rose-600' };
+export const RISK_BAR = { LOW: 'bg-emerald-700', MEDIUM: 'bg-amber-500', HIGH: 'bg-orange-600', CRITICAL: 'bg-rose-700' };
 
 export const CLASSIFICATION_LABELS = {
   PUBLIC: 'Public',
