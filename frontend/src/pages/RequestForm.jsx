@@ -55,10 +55,10 @@ function Section({ id, title, intro, gaps, children }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>
-          {intro && <p className="mt-1 text-sm text-slate-500">{intro}</p>}
+          {intro && <p className="mt-1 text-sm text-stone-500">{intro}</p>}
         </div>
         {gaps && (
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+          <span className={`rounded-sm px-2 py-0.5 text-xs font-medium ${
             gaps.length === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
             {gaps.length === 0 ? 'Complete' : `${gaps.length} to answer`}
           </span>
@@ -150,7 +150,7 @@ export default function RequestForm() {
               const open = gaps[key]?.length ?? 0;
               return (
                 <li key={key}>
-                  <a href={`#${key}`} className="flex items-center justify-between rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100">
+                  <a href={`#${key}`} className="flex items-center justify-between rounded px-3 py-1.5 text-stone-600 hover:bg-stone-100">
                     {label}
                     {key !== 'basics' && (
                       <span className={open === 0 ? 'text-emerald-600' : 'text-xs text-amber-700'}>
@@ -161,7 +161,7 @@ export default function RequestForm() {
                 </li>
               );
             })}
-            <li className="px-3 pt-3 text-xs text-slate-500">
+            <li className="px-3 pt-3 text-xs text-stone-500">
               {remaining === 0 ? 'Everything needed to submit is answered.' : `${remaining} answers left before you can submit.`}
             </li>
           </ol>
@@ -265,7 +265,7 @@ export default function RequestForm() {
               onChange={(v) => setIntake('usesAi', v)}
               hint="Include AI features built into a vendor product, such as summaries or assistants." />
             {intake.usesAi && (
-              <div className="space-y-5 border-l-2 border-indigo-100 pl-4">
+              <div className="space-y-5 border-l-2 border-brand-100 pl-4">
                 <Field id="aiModel" label="Which model or AI service?" required
                   hint="The provider and model name if known, e.g. a vendor-hosted LLM, an open-weight model we run.">
                   <input id="aiModel" className="input" maxLength={300} value={intake.ai.model}
@@ -296,9 +296,9 @@ export default function RequestForm() {
             intro={editing
               ? `${attachmentCount} file${attachmentCount === 1 ? '' : 's'} attached. Add or remove files on the request page.`
               : 'Save the draft, then attach the diagram on the request page as a PDF, PNG or JPG.'}>
-            <div className="rounded-lg bg-slate-50 p-4">
-              <p className="text-sm font-medium text-slate-700">What a good diagram shows</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <div className="rounded bg-stone-50 p-4">
+              <p className="text-sm font-medium text-stone-700">What a good diagram shows</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600">
                 {DIAGRAM_TIPS.map((t) => <li key={t}>{t}</li>)}
               </ul>
             </div>
@@ -320,7 +320,7 @@ export default function RequestForm() {
               onChange={(v) => setIntake('storesData', v)}
               hint="Including caches, logs, backups and copies on user devices." />
             {intake.storesData && (
-              <div className="space-y-5 border-l-2 border-indigo-100 pl-4">
+              <div className="space-y-5 border-l-2 border-brand-100 pl-4">
                 <Chips label="Type of storage" required options={STORAGE_TYPE_LABELS} value={intake.storage.storageTypes}
                   onChange={(v) => setNested('storage', 'storageTypes', v)} />
                 <Chips label="How stored data is encrypted" required options={ENCRYPTION_LEVEL_LABELS}
@@ -339,8 +339,8 @@ export default function RequestForm() {
                 </Field>
               </div>
             )}
-            <div className="space-y-5 border-t border-slate-100 pt-5">
-              <p className="text-sm font-medium text-slate-700">Data in transit</p>
+            <div className="space-y-5 border-t border-stone-100 pt-5">
+              <p className="text-sm font-medium text-stone-700">Data in transit</p>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Select id="minimumTls" label="Minimum TLS version" required options={TLS_LABELS}
                   value={intake.transit.minimumTls} onChange={(v) => setNested('transit', 'minimumTls', v)} />
@@ -355,7 +355,7 @@ export default function RequestForm() {
           </Section>
 
           <div className="card sticky bottom-4 flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-stone-500">
               {remaining === 0 ? 'Ready to submit once saved.' : `${remaining} answers left before you can submit. You can save a draft now.`}
             </p>
             <div className="flex gap-2">

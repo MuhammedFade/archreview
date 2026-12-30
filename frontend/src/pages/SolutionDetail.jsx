@@ -19,8 +19,8 @@ import {
 function Fact({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</dt>
-      <dd className="mt-1 text-sm text-slate-800">{children || '—'}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wide text-stone-400">{label}</dt>
+      <dd className="mt-1 text-sm text-stone-800">{children || '—'}</dd>
     </div>
   );
 }
@@ -29,8 +29,8 @@ function Text({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <h2 className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</h2>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{value}</p>
+      <h2 className="text-xs font-medium uppercase tracking-wide text-stone-400">{label}</h2>
+      <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">{value}</p>
     </div>
   );
 }
@@ -48,7 +48,7 @@ export default function SolutionDetail() {
     return (
       <div className="space-y-4">
         <ErrorNotice error={error} />
-        <Link className="text-sm text-indigo-600 hover:underline" to="/solutions">Back to approved solutions</Link>
+        <Link className="text-sm text-brand-600 hover:underline" to="/solutions">Back to approved solutions</Link>
       </div>
     );
   }
@@ -57,20 +57,20 @@ export default function SolutionDetail() {
 
   return (
     <>
-      <Link to="/solutions" className="text-sm text-slate-500 hover:text-slate-700">← Approved solutions</Link>
+      <Link to="/solutions" className="text-sm text-stone-500 hover:text-stone-700">← Approved solutions</Link>
       <div className="mb-6 mt-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{s.title}</h1>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Approved</span>
+          <span className="rounded-sm bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Approved</span>
           <RiskBadge level={s.riskLevel} />
         </div>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-stone-500">
           {s.vendor} · approved {formatDate(s.approvedAt)}{solution.approvedBy && <> by {solution.approvedBy}</>} · requested by {solution.requestedBy}
         </p>
       </div>
 
       {solution.approvalNote && (
-        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <p className="font-semibold">Conditions of approval</p>
           <p className="mt-1 whitespace-pre-wrap">{solution.approvalNote}</p>
         </div>
@@ -108,7 +108,7 @@ export default function SolutionDetail() {
                 <Fact label="Data use">{AI_DATA_USE_LABELS[solution.ai.dataUse]}</Fact>
               </dl>
             ) : (
-              <p className="text-sm text-slate-600">{s.usesAi === false ? "Doesn't use AI." : 'Not recorded.'}</p>
+              <p className="text-sm text-stone-600">{s.usesAi === false ? "Doesn't use AI." : 'Not recorded.'}</p>
             )}
           </section>
         </aside>

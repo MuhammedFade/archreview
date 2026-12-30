@@ -20,8 +20,8 @@ function Chip({ active, onClick, children }) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
-        active ? 'bg-indigo-600 text-white ring-indigo-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'
+      className={`rounded px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
+        active ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-stone-600 ring-stone-300 hover:bg-stone-50'
       }`}
     >
       {children}
@@ -93,7 +93,7 @@ export default function RequestList() {
         title="Requests"
         subtitle={isStaff ? 'All review requests' : (
           <>Requests you have submitted. Other people's requests stay private; see what's already approved in{' '}
-            <Link className="text-indigo-600 hover:underline" to="/solutions">Approved solutions</Link>.</>
+            <Link className="text-brand-600 hover:underline" to="/solutions">Approved solutions</Link>.</>
         )}
         actions={<Link className="btn-primary" to="/requests/new">New request</Link>}
       />
@@ -114,8 +114,8 @@ export default function RequestList() {
             ))}
           </select>
           {isStaff && (
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input type="checkbox" className="rounded border-slate-300" checked={assignedToMe}
+            <label className="flex items-center gap-2 text-sm text-stone-600">
+              <input type="checkbox" className="rounded border-stone-300" checked={assignedToMe}
                 onChange={(e) => update({ assignedToMe: e.target.checked })} />
               Assigned to me
             </label>
@@ -130,7 +130,7 @@ export default function RequestList() {
           {Object.entries(STATUS_LABELS).map(([s, label]) => (
             <Chip key={s} active={statuses.includes(s)} onClick={() => update({ status: toggle(statuses, s) })}>{label}</Chip>
           ))}
-          <span className="mx-1 w-px bg-slate-200" />
+          <span className="mx-1 w-px bg-stone-200" />
           {Object.entries(RISK_LABELS).map(([r, label]) => (
             <Chip key={r} active={risks.includes(r)} onClick={() => update({ risk: toggle(risks, r) })}>{label} risk</Chip>
           ))}
@@ -141,13 +141,13 @@ export default function RequestList() {
       {!result && !error && <Spinner />}
       {result && result.items.length === 0 && (
         <EmptyState title={filtered ? 'No requests match these filters' : 'No requests yet'}>
-          {!filtered && <Link className="text-indigo-600 hover:underline" to="/requests/new">Submit the first one</Link>}
+          {!filtered && <Link className="text-brand-600 hover:underline" to="/requests/new">Submit the first one</Link>}
         </EmptyState>
       )}
       {result && result.items.length > 0 && (
         <div className="card overflow-hidden">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-stone-200 text-sm">
+            <thead className="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
               <tr>
                 <th className="px-4 py-3">Request</th>
                 <th className="px-4 py-3">Status</th>
@@ -156,29 +156,29 @@ export default function RequestList() {
                 <th className="hidden px-4 py-3 text-right md:table-cell">Updated</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {result.items.map((r) => (
-                <tr key={r.id} className="cursor-pointer hover:bg-slate-50" onClick={() => navigate(`/requests/${r.id}`)}>
+                <tr key={r.id} className="cursor-pointer hover:bg-stone-50" onClick={() => navigate(`/requests/${r.id}`)}>
                   <td className="px-4 py-3">
-                    <Link to={`/requests/${r.id}`} className="font-medium text-slate-900 hover:text-indigo-700"
+                    <Link to={`/requests/${r.id}`} className="font-medium text-stone-900 hover:text-brand-700"
                       onClick={(e) => e.stopPropagation()}>
                       {r.title}
                     </Link>
-                    <p className="text-xs text-slate-500">{r.vendor}</p>
+                    <p className="text-xs text-stone-500">{r.vendor}</p>
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
                   <td className="px-4 py-3"><RiskBadge level={r.riskLevel} score={r.riskScore} /></td>
-                  <td className="hidden px-4 py-3 text-slate-600 md:table-cell">
+                  <td className="hidden px-4 py-3 text-stone-600 md:table-cell">
                     {isStaff ? r.submitter.displayName : r.reviewer?.displayName ?? '—'}
                   </td>
-                  <td className="hidden px-4 py-3 text-right text-xs text-slate-500 md:table-cell">{timeAgo(r.updatedAt)}</td>
+                  <td className="hidden px-4 py-3 text-right text-xs text-stone-500 md:table-cell">{timeAgo(r.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {result.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm">
-              <span className="text-slate-500">
+            <div className="flex items-center justify-between border-t border-stone-200 px-4 py-3 text-sm">
+              <span className="text-stone-500">
                 Page {result.page + 1} of {result.totalPages} · {result.totalItems} requests
               </span>
               <div className="flex gap-2">

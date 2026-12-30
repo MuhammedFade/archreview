@@ -14,20 +14,20 @@ import {
 import { useRequestEvents } from '../lib/realtime';
 
 const STATUS_BAR = {
-  DRAFT: 'bg-slate-400',
-  SUBMITTED: 'bg-sky-500',
-  IN_REVIEW: 'bg-indigo-500',
-  CHANGES_REQUESTED: 'bg-amber-400',
-  APPROVED: 'bg-emerald-500',
-  REJECTED: 'bg-rose-500',
+  DRAFT: 'bg-stone-400',
+  SUBMITTED: 'bg-sky-700',
+  IN_REVIEW: 'bg-brand-600',
+  CHANGES_REQUESTED: 'bg-amber-500',
+  APPROVED: 'bg-emerald-700',
+  REJECTED: 'bg-rose-700',
 };
 
 function Stat({ label, value, hint, to }) {
   const body = (
-    <div className="card h-full p-5 transition hover:border-indigo-200">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    <div className="group h-full px-5 py-4">
+      <p className="text-sm text-stone-600 group-hover:text-brand-700">{label}</p>
+      <p className="mt-1 font-mono text-3xl font-medium tabular-nums text-stone-900">{value}</p>
+      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
     </div>
   );
   return to ? <Link to={to}>{body}</Link> : body;
@@ -41,11 +41,11 @@ function Bars({ data, labels, colors, linkFor }) {
         <li key={key}>
           <Link to={linkFor(key)} className="group block">
             <div className="mb-1 flex justify-between text-sm">
-              <span className="text-slate-600 group-hover:text-indigo-700">{labels[key]}</span>
+              <span className="text-stone-600 group-hover:text-brand-700">{labels[key]}</span>
               <span className="font-medium tabular-nums">{count}</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100">
-              <div className={`h-2 rounded-full ${colors[key]}`} style={{ width: `${(count / max) * 100}%` }} />
+            <div className="h-1.5 rounded-sm bg-stone-100">
+              <div className={`h-1.5 rounded-sm ${colors[key]}`} style={{ width: `${(count / max) * 100}%` }} />
             </div>
           </Link>
         </li>
@@ -77,7 +77,7 @@ export default function Dashboard() {
         actions={<Link className="btn-primary" to="/requests/new">New request</Link>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="card grid sm:grid-cols-2 lg:grid-cols-4 [&>*]:border-stone-200 [&>*+*]:border-t lg:[&>*+*]:border-l lg:[&>*+*]:border-t-0">
         <Stat label="Total requests" value={data.total} to="/requests" />
         <Stat label="Open" value={open} hint="Submitted, in review or with changes requested"
           to="/requests?status=SUBMITTED&status=IN_REVIEW&status=CHANGES_REQUESTED" />
@@ -100,21 +100,21 @@ export default function Dashboard() {
         <section className="card p-5">
           <h2 className="mb-4 font-semibold">By risk</h2>
           <Bars data={data.byRisk} labels={RISK_LABELS} colors={RISK_BAR} linkFor={(r) => `/requests?risk=${r}`} />
-          <p className="mt-4 text-xs text-slate-400">Scored requests that have left draft.</p>
+          <p className="mt-4 text-xs text-stone-400">Scored requests that have left draft.</p>
         </section>
         <section className="card p-5">
           <h2 className="mb-4 font-semibold">Most common gaps</h2>
           {data.topGapCategories.length === 0 ? (
-            <p className="text-sm text-slate-500">No gaps recorded yet.</p>
+            <p className="text-sm text-stone-500">No gaps recorded yet.</p>
           ) : (
             <ol className="space-y-2">
               {data.topGapCategories.map((g, i) => (
                 <li key={g.category} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">
-                    <span className="mr-2 text-slate-400">{i + 1}.</span>
+                  <span className="text-stone-600">
+                    <span className="mr-2 text-stone-400">{i + 1}.</span>
                     {CATEGORY_LABELS[g.category]}
                   </span>
-                  <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
+                  <span className="rounded-sm bg-rose-50 px-1.5 py-0.5 tabular-nums text-xs font-medium text-rose-700">
                     {g.gaps} {g.gaps === 1 ? 'gap' : 'gaps'}
                   </span>
                 </li>
@@ -127,18 +127,18 @@ export default function Dashboard() {
       <section className="card mt-6 p-5">
         <h2 className="mb-4 font-semibold">Recent activity</h2>
         {data.recentActivity.length === 0 ? (
-          <p className="text-sm text-slate-500">Nothing has happened yet.</p>
+          <p className="text-sm text-stone-500">Nothing has happened yet.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-stone-100">
             {data.recentActivity.map((e) => (
               <li key={e.id} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
                 <span>
                   <span className="font-medium">{e.actor.displayName}</span>{' '}
-                  <span className="text-slate-500">{AUDIT_LABELS[e.action] ?? e.action}</span>{' '}
-                  <Link className="text-indigo-700 hover:underline" to={`/requests/${e.requestId}`}>{e.requestTitle}</Link>
-                  {e.action === 'FINDING_RECORDED' && e.detail && <span className="text-slate-400"> · {e.detail}</span>}
+                  <span className="text-stone-500">{AUDIT_LABELS[e.action] ?? e.action}</span>{' '}
+                  <Link className="text-brand-700 hover:underline" to={`/requests/${e.requestId}`}>{e.requestTitle}</Link>
+                  {e.action === 'FINDING_RECORDED' && e.detail && <span className="text-stone-400"> · {e.detail}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-slate-400">{timeAgo(e.at)}</span>
+                <span className="shrink-0 text-xs text-stone-400">{timeAgo(e.at)}</span>
               </li>
             ))}
           </ul>

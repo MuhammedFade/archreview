@@ -13,15 +13,15 @@ const showDemo = import.meta.env.VITE_DEMO_MODE !== 'false';
 
 export function AuthShell({ title, children, footer }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-slate-100 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-stone-100 px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <img src="/favicon.svg" alt="" className="mx-auto h-12 w-12" />
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-slate-500">Architecture and security reviews for new tools and vendors</p>
+          <img src="/favicon.svg" alt="" className="mx-auto h-10 w-10" />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">{title}</h1>
+          <p className="mt-1 text-sm text-stone-500">Architecture and security reviews for new tools and vendors</p>
         </div>
         <div className="card p-6">{children}</div>
-        {footer && <p className="mt-6 text-center text-sm text-slate-500">{footer}</p>}
+        {footer && <p className="mt-6 text-center text-sm text-stone-500">{footer}</p>}
       </div>
     </div>
   );
@@ -55,7 +55,7 @@ export default function Login() {
       title="Sign in to ArchReview"
       footer={
         <>
-          New here? <Link className="font-medium text-indigo-600 hover:underline" to="/register">Create an account</Link>
+          New here? <Link className="font-medium text-brand-600 hover:underline" to="/register">Create an account</Link>
         </>
       }
     >
@@ -77,14 +77,14 @@ export default function Login() {
       </form>
 
       {showDemo && (
-        <div className="mt-6 border-t border-slate-200 pt-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Try a demo account</p>
+        <div className="mt-6 border-t border-stone-200 pt-5">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-stone-400">Try a demo account</p>
           <div className="grid grid-cols-3 gap-2">
             {DEMO_ACCOUNTS.map((a) => (
               <button key={a.email} type="button" className="btn-secondary flex-col !gap-0 !py-2" disabled={busy}
                 onClick={() => signIn(null, a)}>
                 <span>{a.label}</span>
-                <span className="text-xs font-normal text-slate-500">{a.who}</span>
+                <span className="text-xs font-normal text-stone-500">{a.who}</span>
               </button>
             ))}
           </div>

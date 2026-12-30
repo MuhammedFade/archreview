@@ -109,8 +109,8 @@ export default function ChecklistAdmin() {
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
       {!items ? <Spinner /> : (
         <div className="card overflow-hidden">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-stone-200 text-sm">
+            <thead className="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-500">
               <tr>
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3">Category</th>
@@ -118,9 +118,9 @@ export default function ChecklistAdmin() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {items.map((i) => (
-                <tr key={i.id} className={i.active ? '' : 'bg-slate-50 text-slate-400'}>
+                <tr key={i.id} className={i.active ? '' : 'bg-stone-50 text-stone-400'}>
                   <td className="px-4 py-3">
                     <span className="mr-2 font-mono text-xs">{i.code}</span>
                     {i.question}

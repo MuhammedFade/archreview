@@ -8,7 +8,7 @@ export function Field({ id, label, error, hint, children, required }) {
         {required && <span className="ml-1 text-rose-500" aria-hidden="true">*</span>}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
       {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
     </div>
   );
@@ -29,7 +29,7 @@ export function Chips({ label, options, value, onChange, multiple = true, hint, 
       <p className="label" aria-hidden="true">
         {label}
         {required && <span className="ml-1 text-rose-500">*</span>}
-        {multiple && <span className="ml-2 text-xs font-normal text-slate-400">Pick all that apply</span>}
+        {multiple && <span className="ml-2 text-xs font-normal text-stone-400">Pick all that apply</span>}
       </p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {Object.entries(options).map(([key, text]) => {
@@ -40,10 +40,10 @@ export function Chips({ label, options, value, onChange, multiple = true, hint, 
               type="button"
               aria-pressed={on}
               onClick={() => toggle(key)}
-              className={`rounded-full border px-3 py-1 text-sm transition ${
+              className={`rounded border px-3 py-1 text-sm transition ${
                 on
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 hover:text-indigo-700'
+                  ? 'border-brand-600 bg-brand-600 text-white'
+                  : 'border-stone-300 bg-white text-stone-700 hover:border-brand-400 hover:text-brand-700'
               }`}
             >
               {text}
@@ -51,7 +51,7 @@ export function Chips({ label, options, value, onChange, multiple = true, hint, 
           );
         })}
       </div>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function YesNo({ label, value, onChange, hint, required }) {
         {label}
         {required && <span className="ml-1 text-rose-500">*</span>}
       </p>
-      <div className="inline-flex overflow-hidden rounded-lg border border-slate-300" role="group" aria-label={label}>
+      <div className="inline-flex overflow-hidden rounded border border-stone-300" role="group" aria-label={label}>
         {[
           [true, 'Yes'],
           [false, 'No'],
@@ -75,14 +75,14 @@ export function YesNo({ label, value, onChange, hint, required }) {
             aria-pressed={value === v}
             onClick={() => onChange(value === v ? null : v)}
             className={`px-4 py-1.5 text-sm transition ${
-              value === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
+              value === v ? 'bg-brand-600 text-white' : 'bg-white text-stone-700 hover:bg-stone-50'
             }`}
           >
             {text}
           </button>
         ))}
       </div>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
     </div>
   );
 }
@@ -114,17 +114,17 @@ export function ConnectionsEditor({ value, onChange }) {
   return (
     <div>
       <p className="label">Connections</p>
-      <p className="mb-2 text-xs text-slate-500">One row per connection, in the direction the data moves.</p>
+      <p className="mb-2 text-xs text-stone-500">One row per connection, in the direction the data moves.</p>
       {value.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded border border-stone-200">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
               <tr>
                 {COLUMNS.map(([key, label]) => <th key={key} className="px-2 py-2 font-medium">{label}</th>)}
                 <th className="w-10" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {value.map((c, n) => (
                 // Rows have no id of their own; the position is the identity while editing.
                 <tr key={n}>
@@ -141,7 +141,7 @@ export function ConnectionsEditor({ value, onChange }) {
                     </td>
                   ))}
                   <td className="p-1 text-center">
-                    <button type="button" className="text-slate-400 hover:text-rose-600" aria-label={`Remove connection ${n + 1}`}
+                    <button type="button" className="text-stone-400 hover:text-rose-600" aria-label={`Remove connection ${n + 1}`}
                       onClick={() => onChange(value.filter((_, i) => i !== n))}>
                       ✕
                     </button>

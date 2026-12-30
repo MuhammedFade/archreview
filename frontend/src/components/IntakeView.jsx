@@ -15,16 +15,16 @@ import {
 } from '../lib/intake';
 
 export function Tags({ values, labels, tone = 'slate' }) {
-  if (!values?.length) return <span className="text-sm text-slate-400">—</span>;
+  if (!values?.length) return <span className="text-sm text-stone-400">—</span>;
   const styles = {
-    slate: 'bg-slate-100 text-slate-700',
-    indigo: 'bg-indigo-50 text-indigo-700',
+    slate: 'bg-stone-100 text-stone-700',
+    indigo: 'bg-brand-50 text-brand-700',
     amber: 'bg-amber-50 text-amber-800',
   };
   return (
     <span className="flex flex-wrap gap-1.5">
       {values.map((v) => (
-        <span key={v} className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${styles[tone]}`}>{labels[v] ?? v}</span>
+        <span key={v} className={`rounded-sm px-2 py-0.5 text-xs font-medium ${styles[tone]}`}>{labels[v] ?? v}</span>
       ))}
     </span>
   );
@@ -42,8 +42,8 @@ function Block({ title, children }) {
 function Text({ label, value }) {
   return (
     <div>
-      <h3 className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</h3>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{value || '—'}</p>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-stone-400">{label}</h3>
+      <p className="mt-1 whitespace-pre-wrap text-sm text-stone-800">{value || '—'}</p>
     </div>
   );
 }
@@ -51,8 +51,8 @@ function Text({ label, value }) {
 function Fact({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</dt>
-      <dd className="mt-1 text-sm text-slate-800">{children || '—'}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wide text-stone-400">{label}</dt>
+      <dd className="mt-1 text-sm text-stone-800">{children || '—'}</dd>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export default function IntakeView({ intake }) {
   return (
     <div className="space-y-6">
       {flags.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-testid="review-flags">
+        <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-testid="review-flags">
           <p className="font-semibold">Worth a closer look</p>
           <ul className="mt-1 list-disc pl-5">
             {flags.map((f) => <li key={f}>{f}</li>)}
@@ -100,9 +100,9 @@ export default function IntakeView({ intake }) {
 
       <Block title="AI capabilities">
         {intake.usesAi === null || intake.usesAi === undefined ? (
-          <p className="text-sm text-slate-500">Not answered yet.</p>
+          <p className="text-sm text-stone-500">Not answered yet.</p>
         ) : !intake.usesAi ? (
-          <p className="text-sm text-slate-700">The solution doesn't use AI.</p>
+          <p className="text-sm text-stone-700">The solution doesn't use AI.</p>
         ) : (
           <>
             <dl className="grid gap-5 sm:grid-cols-2">
@@ -121,9 +121,9 @@ export default function IntakeView({ intake }) {
         {intake.diagramNotes && <Text label="Diagram notes" value={intake.diagramNotes} />}
         <Text label="How data moves" value={intake.dataFlowSummary} />
         {intake.connections?.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto rounded border border-stone-200">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
                 <tr>
                   <th className="px-3 py-2 font-medium">From</th>
                   <th className="px-3 py-2 font-medium">To</th>
@@ -132,14 +132,14 @@ export default function IntakeView({ intake }) {
                   <th className="px-3 py-2 font-medium">Data</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {intake.connections.map((c) => (
                   <tr key={`${c.source}-${c.destination}-${c.protocol}-${c.port}`}>
                     <td className="px-3 py-2">{c.source}</td>
                     <td className="px-3 py-2">{c.destination}</td>
                     <td className="px-3 py-2">{c.protocol}</td>
                     <td className="px-3 py-2 font-mono text-xs">{c.port || '—'}</td>
-                    <td className="px-3 py-2 text-slate-600">{c.data || '—'}</td>
+                    <td className="px-3 py-2 text-stone-600">{c.data || '—'}</td>
                   </tr>
                 ))}
               </tbody>

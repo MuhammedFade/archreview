@@ -10,8 +10,8 @@ import { APPLICATION_TYPE_LABELS, PRODUCT_TYPE_LABELS, USER_TYPE_LABELS } from '
 function Toggle({ on, onClick, children }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-sm transition ${
-        on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400'}`}>
+      className={`rounded border px-3 py-1 text-sm transition ${
+        on ? 'border-brand-600 bg-brand-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:border-brand-400'}`}>
       {children}
     </button>
   );
@@ -70,17 +70,17 @@ export default function Solutions() {
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </form>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Product type">
-          <span className="mr-1 text-xs font-medium uppercase tracking-wide text-slate-400">Product</span>
+          <span className="mr-1 text-xs font-medium uppercase tracking-wide text-stone-400">Product</span>
           {Object.entries(PRODUCT_TYPE_LABELS).map(([k, v]) => (
             <Toggle key={k} on={productTypes.includes(k)} onClick={() => toggle('productType', k)}>{v}</Toggle>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Approved for data">
-          <span className="mr-1 text-xs font-medium uppercase tracking-wide text-slate-400">Data</span>
+          <span className="mr-1 text-xs font-medium uppercase tracking-wide text-stone-400">Data</span>
           {Object.entries(CLASSIFICATION_LABELS).map(([k, v]) => (
             <Toggle key={k} on={data.includes(k)} onClick={() => toggle('data', k)}>{v}</Toggle>
           ))}
-          <span className="ml-3 mr-1 text-xs font-medium uppercase tracking-wide text-slate-400">AI</span>
+          <span className="ml-3 mr-1 text-xs font-medium uppercase tracking-wide text-stone-400">AI</span>
           <Toggle on={usesAi === 'true'} onClick={() => setAi('true')}>Uses AI</Toggle>
           <Toggle on={usesAi === 'false'} onClick={() => setAi('false')}>No AI</Toggle>
         </div>
@@ -96,21 +96,21 @@ export default function Solutions() {
           <li key={s.id} className="card flex flex-col gap-3 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <Link to={`/solutions/${s.id}`} className="font-semibold text-indigo-700 hover:underline">{s.title}</Link>
-                <p className="text-sm text-slate-500">{s.vendor}</p>
+                <Link to={`/solutions/${s.id}`} className="font-semibold text-brand-700 hover:underline">{s.title}</Link>
+                <p className="text-sm text-stone-500">{s.vendor}</p>
               </div>
               <RiskBadge level={s.riskLevel} />
             </div>
-            <p className="line-clamp-2 text-sm text-slate-700">{s.purpose}</p>
+            <p className="line-clamp-2 text-sm text-stone-700">{s.purpose}</p>
             <div className="flex flex-wrap gap-1.5 text-xs">
-              {s.productType && <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700">{PRODUCT_TYPE_LABELS[s.productType]}</span>}
-              {s.applicationType && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">{APPLICATION_TYPE_LABELS[s.applicationType]}</span>}
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+              {s.productType && <span className="rounded-sm bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700">{PRODUCT_TYPE_LABELS[s.productType]}</span>}
+              {s.applicationType && <span className="rounded-sm bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700">{APPLICATION_TYPE_LABELS[s.applicationType]}</span>}
+              <span className="rounded-sm bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700">
                 Up to {CLASSIFICATION_LABELS[s.dataClassification]} data
               </span>
-              {s.usesAi && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-800">Uses AI</span>}
+              {s.usesAi && <span className="rounded-sm bg-amber-50 px-2.5 py-0.5 font-medium text-amber-800">Uses AI</span>}
             </div>
-            <div className="mt-auto flex items-end justify-between gap-3 text-xs text-slate-500">
+            <div className="mt-auto flex items-end justify-between gap-3 text-xs text-stone-500">
               <Tags values={s.userTypes} labels={USER_TYPE_LABELS} />
               <span className="shrink-0">Approved {formatDate(s.approvedAt)}</span>
             </div>
